@@ -1,18 +1,21 @@
 // score.js — etiketler, kategoriye özel karşılaştırma ölçütleri ve şeffaf eşleşme puanı
 (function (root) {
-  const ETIKET = { muhasebe: 'Muhasebe', finans: 'Finans', stok: 'Stok', depo: 'Depo', uretim: 'Üretim', crm: 'CRM', ik: 'İnsan kaynakları', eticaret: 'E-ticaret', edonusum: 'E-dönüşüm', mobil: 'Mobil uygulama', bulut: 'Bulut', yerinde: 'Yerinde kurulum', api: 'API', entegrasyon: 'Entegrasyon', raporlama: 'Raporlama', cokSirket: 'Çok şube / şirket',
-    fatura: 'Fatura', cari: 'Cari hesap', banka: 'Kasa / banka', bordro: 'Bordro', satis: 'Satış fırsatı takibi', pazarlama: 'Pazarlama', musteri: 'Müşteri kayıtları', eposta: 'E-posta', whatsapp: 'WhatsApp', uretimPlan: 'Üretim planlama', mrp: 'Malzeme ihtiyaç planlama', urunAgaci: 'İzlenebilirlik', oee: 'OEE / makine izleme', kalite: 'Kalite yönetimi', bakim: 'Bakım yönetimi', proje: 'Proje yönetimi', pos: 'POS / kasa satışı', isakisi: 'İş akışı' };
+  // [anahtar, ad, grup] — kaynak: src/ozellik-listesi.js (build.js katalog.js içine yazar)
+  const OZ = typeof module !== 'undefined' ? require('./src/ozellik-listesi.js').L.map(o => o.slice(0, 3)) : KATALOG.ozellikler;
+  const GRUP = { fin: 'Muhasebe ve finans', satis: 'Satış ve CRM', stok: 'Stok ve depo', uretim: 'Üretim ve proje', ik: 'İK ve perakende', tek: 'Dijital ve teknik' };
+  const ETIKET = Object.fromEntries(OZ.map(o => [o[0], o[1]]));
   const SEKTOR = { uretim: 'Üretim', perakende: 'Perakende', ticaret: 'Toptan / ticaret', hizmet: 'Hizmet', musavir: 'Mali müşavirlik' };
   const OLCEK = { mikro: 'Mikro işletme', kobi: 'KOBİ', kurumsal: 'Kurumsal' };
   const LISANS = { abonelik: 'Abonelik', lisans: 'Lisans satın alma', 'acik-kaynak': 'Açık kaynak' };
   const DAGITIM = { bulut: 'Bulut', yerinde: 'Yerinde kurulum' };
-  // Her kategori kendi ölçütleriyle karşılaştırılır; CRM, ERP ölçütleriyle değerlendirilmez.
+  // Her kategori kendi ölçütleriyle karşılaştırılır (her listede en az 30 özellik).
+  const sec = (gruplar, ek = []) => OZ.filter(o => gruplar.includes(o[2]) || ek.includes(o[0])).map(o => o[0]);
   const OLCUT = {
-    erp: ['muhasebe', 'finans', 'stok', 'depo', 'uretim', 'crm', 'ik', 'eticaret', 'edonusum', 'mobil', 'bulut', 'yerinde', 'api', 'entegrasyon', 'raporlama', 'cokSirket'],
-    muhasebe: ['muhasebe', 'fatura', 'cari', 'banka', 'stok', 'edonusum', 'eticaret', 'raporlama', 'mobil', 'bulut', 'yerinde', 'api', 'entegrasyon'],
-    crm: ['satis', 'musteri', 'pazarlama', 'eposta', 'whatsapp', 'raporlama', 'mobil', 'bulut', 'api', 'entegrasyon'],
-    uretim: ['uretimPlan', 'mrp', 'uretim', 'urunAgaci', 'oee', 'kalite', 'bakim', 'stok', 'depo', 'mobil', 'entegrasyon', 'raporlama'],
-    genel: ['ik', 'bordro', 'stok', 'depo', 'pos', 'proje', 'isakisi', 'edonusum', 'raporlama', 'mobil', 'bulut', 'entegrasyon', 'api']
+    erp: sec(['fin', 'satis', 'stok', 'uretim', 'ik', 'tek']),
+    muhasebe: sec(['fin', 'tek'], ['stok', 'teklif', 'siparis', 'eticaret', 'pos', 'bordro']),
+    crm: sec(['satis', 'tek'], ['fatura', 'doviz', 'stok', 'proje']),
+    uretim: sec(['uretim', 'stok', 'tek'], ['maliyet', 'satinalma', 'siparis']),
+    genel: sec(['fin', 'satis', 'stok', 'uretim', 'ik', 'tek'])
   };
   const AGIRLIK = { modul: 80, sektor: 20 };
   const adaylar = list => list.filter(p => p.ozellikler && p.kategoriler.includes('erp'));
@@ -35,6 +38,6 @@
     return adaylar(list).map(p => puanla(p, c)).filter(x => x.yuzde > 0)
       .sort((a, b) => b.yuzde - a.yuzde || a.urun.ad.localeCompare(b.urun.ad, 'tr')).slice(0, adet);
   }
-  const api = { ETIKET, SEKTOR, OLCEK, LISANS, DAGITIM, OLCUT, AGIRLIK, adaylar, puanla, oner };
+  const api = { GRUP, OZ, ETIKET, SEKTOR, OLCEK, LISANS, DAGITIM, OLCUT, AGIRLIK, adaylar, puanla, oner };
   if (typeof module !== 'undefined') module.exports = api; else root.Skor = api;
 })(this);
