@@ -8,8 +8,8 @@ Türkiye'deki ERP yazılımları için bağımsız keşif ve karşılaştırma r
 3. `node test/test.js`
 
 ## Veri kuralları
-- Her özellik: `kaynakli` (resmi kaynak + tarih), `dogrulanmadi` veya `bilinmiyor`.
-- Kaynaksız fiyat, puan, yorum, istatistik yazılmaz.
+- Yalnızca resmi sayfadan okunan bilgi yazılır (`var` / `yok`, kaynak ve tarih). Bilinmeyen alan eklenmez.
+- `ozellikler` alanı olmayan ürün karşılaştırma ve öneriye girmez.
 - `sponsorlu` alanı sıralamayı etkilemez; sponsorlu içerik açıkça etiketlenir.
 
 Yazı tipi: Manrope (SIL OFL, `assets/fonts/LICENSE`).

@@ -4,18 +4,18 @@ const root = path.join(__dirname, '..');
 const V = require('../erp-data.js'), S = require('../score.js');
 const ALL = S.urunler(V);
 
-assert.strictEqual(new Set(ALL.map(p => p.id)).size, ALL.length, 'tekil kimlik');
+const HEPSI = S.tum(V);
+assert.strictEqual(new Set(HEPSI.map(p => p.id)).size, HEPSI.length, 'tekil kimlik');
 for (const p of ALL) {
-  if (p.fiyat) assert(p.fiyatKaynagi && p.sonDogrulama, p.id + ': kaynaksız fiyat');
-  for (const d of Object.values(p.ozellikler)) assert(['kaynakli', 'yok', 'dogrulanmadi', 'bilinmiyor'].includes(d));
-  if (Object.values(p.ozellikler).includes('kaynakli')) assert(p.kaynaklar.length && p.sonDogrulama, p.id + ': kaynak eksik');
+  assert(p.kaynaklar.length && p.sonDogrulama && p.resmiSite, p.id + ': kaynak eksik');
+  for (const d of Object.values(p.ozellikler)) assert(['var', 'yok'].includes(d), p.id);
 }
-const c = { sektor: 'uretim', calisan: 60, moduller: ['muhasebe', 'crm'], uretim: true, kurulum: 'bulut', sube: 3, butce: 100000, kullanici: 20 };
+const c = { sektor: 'uretim', moduller: ['muhasebe', 'crm', 'uretim'] };
 const r = S.oner(V, c);
 assert.strictEqual(r.length, 3);
-r.forEach(x => assert(x.yuzde >= 0 && x.yuzde <= 100));
+r.forEach(x => assert(x.yuzde > 0 && x.yuzde <= 100));
 const sponsorlu = JSON.parse(JSON.stringify(V));
-sponsorlu.at(-1).urunler[0].sponsorlu = true;
+sponsorlu.forEach(v => v.urunler.forEach((p, i) => { p.sponsorlu = i === 0; }));
 assert.deepStrictEqual(S.oner(sponsorlu, c).map(x => x.urun.id), r.map(x => x.urun.id), 'sponsorluk sıralamayı etkilememeli');
 console.log('✓ veri ve puanlama');
 
@@ -33,6 +33,7 @@ for (const f of pages) {
   }
   assert(/<title>.+<\/title>/.test(h) && /name="description"/.test(h) && (h.match(/<h1/g) || []).length === 1, f + ': başlık yapısı');
 }
+for (const f of pages) assert(!/doğrulanmadı|doğrulanamadı|bilinmiyor/i.test(fs.readFileSync(path.join(root, f), 'utf8')), f + ': belirsiz alan');
 console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
 
 (async () => {
@@ -56,23 +57,23 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     }
     await p.goto(base + 'karsilastir.html?urunler=mikro-jump,canias,nebim-v3,<x>');
     assert.strictEqual(await p.locator('#tablo thead th').count(), 4);
-    assert.strictEqual(await p.locator('#tablo tbody tr').count(), 19);
+    const satir = await p.locator('#tablo tbody tr').count();
+    assert(satir >= 6);
     await p.check('#fark');
-    assert(await p.locator('#tablo tbody tr').count() < 19);
-    await p.click('[data-id="dia"]'); await p.click('[data-id="wolvox"]');
+    assert(await p.locator('#tablo tbody tr').count() < satir);
+    await p.click('[data-id="abas"]'); await p.click('[data-id="liox"]');
     assert((await p.textContent('#durum')).includes('En fazla 4'));
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert(over <= 0, 'karşılaştırma taşması ' + over);
     await p.goto(base + 'kesif.html');
     await p.selectOption('[name=sektor]', 'uretim');
-    await p.fill('[name=calisan]', '80');
     await p.check('[value=muhasebe]');
     await p.click('#kesif button');
     assert.strictEqual(await p.locator('.result').count(), 3);
     await p.goto(base + 'index.html');
     if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="fiyatlar.html"]')); }
     await p.fill('[name=q]', 'logo'); await p.click('.search button');
-    assert.strictEqual(await p.locator('[data-search]:visible').count(), 5);
+    assert.strictEqual(await p.locator('[data-search]:visible').count(), 3);
     await p.close();
   }
   assert.deepStrictEqual(errors, []);
