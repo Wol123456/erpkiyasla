@@ -1,39 +1,15 @@
-# ERPKıyasla - erpkiyasla.com
+# ERPKıyasla — erpkiyasla.com
 
-Türkiye'nin ERP Karşılaştırma Rehberi
+Türkiye'deki ERP yazılımları için bağımsız keşif ve karşılaştırma rehberi. Sunucusu ve veritabanı yoktur (GitHub Pages).
 
-## Dosya Yapısı
+## Güncelleme
+1. Ürün bilgisi: `erp-data.js` — blog metni: `src/blog/` — sayfa düzeni: `src/build.js`
+2. `node src/build.js` (HTML, sitemap ve robots.txt yeniden üretilir; HTML dosyalarını elle düzenlemeyin)
+3. `node test/test.js`
 
-```
-erpkiyasla/
-├── index.html        → Ana sayfa
-├── karsilastir.html  → İnteraktif karşılaştırma sayfası
-├── style.css         → Tüm sayfalara ait CSS
-├── erp-data.js       → 20+ ERP ürün verileri
-├── compare.js        → Karşılaştırma motoru
-└── README.md
-```
+## Veri kuralları
+- Her özellik: `kaynakli` (resmi kaynak + tarih), `dogrulanmadi` veya `bilinmiyor`.
+- Kaynaksız fiyat, puan, yorum, istatistik yazılmaz.
+- `sponsorlu` alanı sıralamayı etkilemez; sponsorlu içerik açıkça etiketlenir.
 
-## GitHub Pages ile Yayına Alma
-
-1. github.com'da yeni bir repository oluşturun (örn: `erpkiyasla`)
-2. Bu klasördeki tüm dosyaları repository'e yükleyin
-3. Repository → Settings → Pages → Source: "Deploy from a branch" → main → / (root) → Save
-4. Birkaç dakika içinde `https://KULLANICIADI.github.io/erpkiyasla` adresinde yayında
-
-## Cloudflare ile Domain Bağlama (erpkiyasla.com)
-
-1. cloudflare.com'da hesap açın
-2. Domaininizi ekleyin (erpkiyasla.com)
-3. DNS ayarlarında CNAME ekleyin:
-   - Name: `@` veya `www`
-   - Target: `KULLANICIADI.github.io`
-4. SSL otomatik aktif olur ✅
-
-## Yeni ERP Eklemek
-
-`erp-data.js` dosyasında `VENDORS` dizisine yeni bir obje ekleyin.
-
-## İletişim
-
-erpkiyasla.com
+Yazı tipi: Manrope (SIL OFL, `assets/fonts/LICENSE`).
