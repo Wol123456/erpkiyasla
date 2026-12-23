@@ -130,7 +130,7 @@ const yaziKart = () => yazilar.map(([id, kat, b, o]) => `<a class="card vs revea
 
 // ── Ana sayfa ──
 const one = ['logo-tiger3-ent', 'nebim-v3', 'canias', 'dynamics-bc', 'odoo', 'parasut', 'logo-isbasi', 'pipedrive', 'mikro-jump'].map(id => byId.get(id));
-const enCok = Math.max(...KATEGORI.map(k => icinde(k.id).length));
+const vitrin = p => `<article class="spot reveal">${mono(p)}<div><h3><a href="${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)} · ${KAT.get(p.kategoriler[0]).ad}</small><p>${esc(p.aciklama)}</p></div><button type="button" class="btn btn-light btn-sm" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button></article>`;
 const vsler = [['erp', 'canias', 'nebim-v3'], ['crm', 'pipedrive', 'hubspot-crm'], ['muhasebe', 'parasut', 'kolaybi']];
 const vsKart = ([k, a, b]) => {
   const [x, y] = [byId.get(a), byId.get(b)];
@@ -142,6 +142,16 @@ const fiyatSatir = (p, up = '') => `<div class="row"><div><b><a href="${up}${p.s
 const sektorler = Object.entries(S.SEKTOR).map(([k, v]) => [k, v, ALL.filter(p => (p.sektorler || []).includes(k))]).filter(x => x[2].length);
 const sektorIkon = { uretim: 'factory', perakende: 'store', ticaret: 'box', hizmet: 'briefcase', musavir: 'calc' };
 
+const onizleme = (() => {
+  const ps = ['pipedrive', 'hubspot-crm'].map(id => byId.get(id));
+  const olcutler = ['satis', 'musteri', 'eposta', 'whatsapp', 'mobil', 'api'];
+  return `<a class="preview" href="karsilastir.html?kategori=crm&urunler=pipedrive,hubspot-crm" aria-label="Örnek karşılaştırma: ${ps.map(p => p.ad).join(' ve ')}">
+<div class="pv-top"><span>Örnek karşılaştırma · CRM</span><b>Aç →</b></div>
+<div class="pv-row pv-head"><span></span>${ps.map(p => `<span>${mono(p)}<b>${esc(p.ad)}</b></span>`).join('')}</div>
+${olcutler.map(o => `<div class="pv-row"><span>${S.ETIKET[o]}</span>${ps.map(p => p.ozellikler[o] === 'var' ? '<span class="yes">✓</span>' : '<span class="no">—</span>').join('')}</div>`).join('')}
+<p>✓: üreticinin resmi sayfasında yer alıyor</p></a>`;
+})();
+
 page('index.html', {
   title: "ERPKıyasla | ERP, muhasebe, CRM ve MRP yazılımlarını karşılaştırın",
   desc: "Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.",
@@ -150,14 +160,15 @@ page('index.html', {
 <p>Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.</p>
 <div class="actions"><a class="btn btn-primary" href="katalog.html">${icon('find')}Kataloğu keşfet</a><a class="btn btn-ghost" href="kesif.html">${icon('check')}Bana uygun ERP'yi bul</a></div>
 <div class="facts"><div><b>${ALL.length}</b><span>yazılım ürünü</span></div><div><b>${URETICILER.length}</b><span>üretici</span></div><div><b>${KATEGORI.length}</b><span>kategori</span></div></div></div>
-<div class="panel"><h2>Katalogdaki ürün dağılımı</h2><div class="bars">${[...KATEGORI].sort((a, b) => icinde(b.id).length - icinde(a.id).length).slice(0, 9).map(k => `<a href="${k.slug}/index.html"><span>${k.ad}</span><i><b style="width:${Math.round(100 * icinde(k.id).length / enCok)}%"></b></i><em>${icinde(k.id).length}</em></a>`).join('')}</div></div></div></div>
+${onizleme}</div></div>
 <div class="wrap"><div class="searchbox"><form action="katalog.html" role="search"><input name="q" type="search" aria-label="Yazılım ara" placeholder="Ürün veya firma adı: Logo, Odoo, Paraşüt…"><select name="kategori" aria-label="Kategori">${secenek(Object.fromEntries(KATEGORI.map(k => [k.id, k.ad])), 'Tüm kategoriler')}</select><select name="olcek" aria-label="İşletme ölçeği">${secenek(S.OLCEK, 'Her ölçek')}</select><button class="btn btn-primary">${icon('find')}Ara</button></form>
 <div class="quick">Hızlı bakış:${[['erp', 'ERP'], ['on-muhasebe', 'Ön muhasebe'], ['crm', 'CRM'], ['mrp', 'MRP']].map(([k, t]) => `<a class="chip" href="katalog.html?kategori=${k}">${t}</a>`).join('')}</div></div></div>
 <section><div class="wrap"><div class="head"><div><p class="eyebrow">Kategoriler</p><h2>İhtiyacınızdan başlayın</h2><p>Bir ürün birden fazla kategoride yer alabilir.</p></div><a href="katalog.html">Tüm katalog →</a></div>
-<div class="cats">${KATEGORI.map(k => `<a class="cat reveal${['erp', 'muhasebe', 'crm', 'uretim'].includes(k.id) ? ' big' : ''}" href="${k.slug}/index.html"><span class="badge-ic">${icon(k.simge)}</span><span><h3>${k.ad}</h3><small>${k.tanim}</small></span><span class="n">${icinde(k.id).length}</span></a>`).join('')}</div></div></section>
-<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Öne çıkanlar</p><h2>Öne çıkan yazılımlar</h2><p>Editör seçkisidir; popülerlik ölçümü veya ücretli yerleşim değildir.</p></div></div><div class="grid">${one.map(p => kart(p)).join('')}</div></div></section>
+<div class="cats-main">${['erp', 'muhasebe', 'crm', 'uretim'].map(id => KAT.get(id)).map((k, i) => `<a class="tile t${i} reveal" href="${k.slug}/index.html"><span class="badge-ic">${icon(k.simge)}</span><h3>${k.ad}</h3><small>${k.tanim}</small><b>${icinde(k.id).length} ürün →</b></a>`).join('')}</div>
+<div class="cats">${KATEGORI.filter(k => !['erp', 'muhasebe', 'crm', 'uretim'].includes(k.id)).map(k => `<a class="cat reveal" href="${k.slug}/index.html"><span class="badge-ic">${icon(k.simge)}</span><h3>${k.ad}</h3><span class="n">${icinde(k.id).length}</span></a>`).join('')}</div></div></section>
+<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Öne çıkanlar</p><h2>Öne çıkan yazılımlar</h2><p>Editör seçkisidir; popülerlik ölçümü veya ücretli yerleşim değildir.</p></div></div><div class="spots">${one.map(vitrin).join('')}</div></div></section>
 <section><div class="wrap"><div class="head"><div><p class="eyebrow">Karşılaştırmalar</p><h2>Öne çıkan eşleşmeler</h2><p>Renkli çubuk, özelliğin firmanın resmi sayfasında yer aldığını gösterir.</p></div><a href="karsilastir.html">Kendi karşılaştırmanı yap →</a></div><div class="split">${vsler.map(vsKart).join('')}</div></div></section>
-<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Sektöre göre</p><h2>Sektörünüze yönelik çözümler</h2><p>Üreticinin o sektörü açıkça hedeflediği ürünler.</p></div></div><div class="split">${sektorler.map(([k, v, l]) => `<a class="card vs reveal" href="katalog.html?sektor=${k}"><span class="badge-ic">${icon(sektorIkon[k])}</span><div><h3>${v}</h3><p class="muted">${sirala(l).slice(0, 3).map(p => esc(p.ad)).join(' · ')}</p></div><b>${l.length} ürün →</b></a>`).join('')}</div></div></section>
+<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Sektöre göre</p><h2>Sektörünüze yönelik çözümler</h2><p>Üreticinin o sektörü açıkça hedeflediği ürünler.</p></div></div><div class="sectors">${sektorler.map(([k, v, l]) => `<a class="sector reveal" href="katalog.html?sektor=${k}"><span class="badge-ic">${icon(sektorIkon[k])}</span><div><h3>${v}</h3><p>${sirala(l).slice(0, 2).map(p => esc(p.ad)).join(' · ')}</p></div><b>${l.length}</b></a>`).join('')}</div></div></section>
 <section class="dark"><div class="wrap"><div class="head"><div><p class="eyebrow">Akıllı ERP bulucu</p><h2>Üç adımda kısa liste</h2><p>Sektörünüzü ve ihtiyaçlarınızı seçin; eşleşme oranının nasıl hesaplandığını görün.</p></div><a class="btn btn-primary" href="kesif.html">Bulucuyu başlat</a></div><div class="steps">${[['briefcase', 'Sektörünüz', 'Üretim, perakende, ticaret ve diğerleri.'], ['check', 'İhtiyaçlarınız', 'Muhasebe, stok, üretim, CRM gibi modülleri işaretleyin.'], ['compare', 'Kısa liste', 'En yakın üç ürünü tek tıkla karşılaştırın.']].map(([i, b, t]) => `<div class="reveal"><span class="badge-ic">${icon(i)}</span><h3>${b}</h3><p>${t}</p></div>`).join('')}</div></div></section>
 <section><div class="wrap"><div class="head"><div><p class="eyebrow">Fiyat rehberi</p><h2>Yayınlanmış fiyatlar</h2><p>Yalnızca üreticinin kendi sayfasında açıkça yazan rakamlar (${trDate(TARIH)}).</p></div><a href="fiyatlar.html">Fiyat rehberinin tamamı →</a></div><div class="rows">${fiyatli.slice(0, 5).map(p => fiyatSatir(p)).join('')}</div></div></section>
 <section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Uzman değerlendirmeleri</p><h2>Satın almadan önce okuyun</h2><p>Ürün puanlamıyoruz; doğru soruları sormanız için seçim rehberleri yazıyoruz.</p></div><a href="blog.html">Tüm rehberler →</a></div><div class="split">${yaziKart()}</div></div></section>
