@@ -6,8 +6,8 @@ const ALL = S.urunler(V);
 
 assert.strictEqual(new Set(ALL.map(p => p.id)).size, ALL.length, 'tekil kimlik');
 for (const p of ALL) {
-  assert.strictEqual(p.fiyat, null, p.id + ': kaynaksız fiyat');
-  for (const d of Object.values(p.ozellikler)) assert(['kaynakli', 'dogrulanmadi', 'bilinmiyor'].includes(d));
+  if (p.fiyat) assert(p.fiyatKaynagi && p.sonDogrulama, p.id + ': kaynaksız fiyat');
+  for (const d of Object.values(p.ozellikler)) assert(['kaynakli', 'yok', 'dogrulanmadi', 'bilinmiyor'].includes(d));
   if (Object.values(p.ozellikler).includes('kaynakli')) assert(p.kaynaklar.length && p.sonDogrulama, p.id + ': kaynak eksik');
 }
 const c = { sektor: 'uretim', calisan: 60, moduller: ['muhasebe', 'crm'], uretim: true, kurulum: 'bulut', sube: 3, butce: 100000, kullanici: 20 };
@@ -54,7 +54,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `${f} @${w}: yatay taşma ${over}px`);
     }
-    await p.goto(base + 'karsilastir.html?urunler=workcube,canias,nebim-v3,<x>');
+    await p.goto(base + 'karsilastir.html?urunler=mikro-jump,canias,nebim-v3,<x>');
     assert.strictEqual(await p.locator('#tablo thead th').count(), 4);
     assert.strictEqual(await p.locator('#tablo tbody tr').count(), 19);
     await p.check('#fark');

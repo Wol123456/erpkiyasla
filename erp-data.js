@@ -1,5 +1,5 @@
 // erp-data.js — ERPKıyasla standart ürün verisi
-// Durumlar: "kaynakli" (resmi kaynakta görüldü) | "dogrulanmadi" (eski kayıt, teyit edilmedi) | "bilinmiyor"
+// Durumlar: "kaynakli" (resmi sayfa açılıp okundu) | "yok" (firma yok diyor) | "dogrulanmadi" (eski kayıt, teyit edilmedi) | "bilinmiyor"
 // Kural: kaynak yoksa fiyat, puan, yorum veya istatistik yazılmaz. sponsorlu alanı sıralamayı ETKİLEMEZ.
 const VENDORS = [
  {
@@ -8,10 +8,10 @@ const VENDORS = [
   "urunler": [
    {
     "id": "logo-tiger",
-    "ad": "Logo Tiger 3",
-    "kisa": "LT3",
+    "ad": "Logo Edge T-Series",
+    "kisa": "ET",
     "sponsorlu": false,
-    "resmiSite": "https://www.logo.com.tr/en/urun/logo-tiger-3",
+    "resmiSite": "https://www.logo.com.tr/urun/logo-edge-t-series",
     "olcek": [
      "orta",
      "buyuk"
@@ -22,21 +22,21 @@ const VENDORS = [
      "ticaret"
     ],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
-     "stok": "dogrulanmadi",
+     "muhasebe": "kaynakli",
+     "finans": "kaynakli",
+     "stok": "kaynakli",
      "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
+     "uretim": "kaynakli",
      "crm": "dogrulanmadi",
      "ik": "dogrulanmadi",
      "eticaret": "bilinmiyor",
-     "edonusum": "dogrulanmadi",
-     "mobil": "bilinmiyor",
+     "edonusum": "kaynakli",
+     "mobil": "kaynakli",
      "bulut": "bilinmiyor",
      "api": "bilinmiyor",
      "entegrasyon": "bilinmiyor",
-     "raporlama": "bilinmiyor",
-     "yerinde": "dogrulanmadi",
+     "raporlama": "kaynakli",
+     "yerinde": "kaynakli",
      "cokSirket": "dogrulanmadi"
     },
     "digerModuller": [
@@ -46,32 +46,37 @@ const VENDORS = [
      "App-in-App Ekosistemi",
      "Çok Dilli Destek"
     ],
-    "lisans": null,
+    "lisans": "Basic, Standard ve Enterprise paketler; kullanıcı artırımı ve bazı modüller ayrıca ücretli",
     "fiyat": null,
     "teknikDestek": null,
-    "fiyatKaynagi": "https://cdn.logo.com.tr/files/logocomtr/Uploads/Documents/logo-tiger-3-price-list.pdf",
+    "fiyatKaynagi": "https://cdn.logo.com.tr/Files/logocomtr/Uploads/Documents/logo-edge-t-series-basic-fiyat-listesi.pdf",
     "kaynaklar": [
      {
-      "url": "https://www.logo.com.tr/en/urun/logo-tiger-3",
+      "url": "https://www.logo.com.tr/urun/logo-edge-t-series",
+      "tarih": "2026-12-23"
+     },
+     {
+      "url": "https://www.logo.com.tr/logo-a-z-urunler",
       "tarih": "2026-12-23"
      }
     ],
-    "sonDogrulama": null
+    "sonDogrulama": "2026-12-23",
+    "not": "Logo'nun eski Tiger 3 ürün adresi artık bu ürünün sayfasına yönleniyor. Logo'nun ürün listesinde ayrıca Tiger 3 Enterprise yer alıyor."
    },
    {
     "id": "logo-go",
     "ad": "Logo GO",
     "kisa": "GO",
     "sponsorlu": false,
-    "not": "Logo'nun güncel sitesinde ürün \"Logo GO Wings\" adıyla geçiyor.",
-    "resmiSite": "https://www.logo.com.tr/en/urun/logo-go-wings",
+    "not": "Logo'nun güncel ürün listesinde Logo GO yer almıyor; eski GO Wings adresi Logo Edge T-Series sayfasına yönleniyor. Aşağıdakiler eski kayıttır.",
+    "resmiSite": "https://www.logo.com.tr/logo-a-z-urunler",
     "olcek": [
      "kucuk"
     ],
     "kurulum": "On-premise / Web",
     "sektorler": [],
     "ozellikler": {
-     "muhasebe": "kaynakli",
+     "muhasebe": "dogrulanmadi",
      "finans": "dogrulanmadi",
      "stok": "dogrulanmadi",
      "depo": "bilinmiyor",
@@ -79,7 +84,7 @@ const VENDORS = [
      "crm": "bilinmiyor",
      "ik": "bilinmiyor",
      "eticaret": "bilinmiyor",
-     "edonusum": "kaynakli",
+     "edonusum": "dogrulanmadi",
      "mobil": "bilinmiyor",
      "bulut": "dogrulanmadi",
      "api": "bilinmiyor",
@@ -97,22 +102,17 @@ const VENDORS = [
     "lisans": null,
     "fiyat": null,
     "teknikDestek": null,
-    "fiyatKaynagi": "https://cdn.logo.com.tr/files/logocomtr/Uploads/Documents/logo-go-wings-fiyat-listesi.pdf",
-    "kaynaklar": [
-     {
-      "url": "https://www.logo.com.tr/en/urun/logo-go-wings",
-      "tarih": "2026-12-23"
-     }
-    ],
-    "sonDogrulama": "2026-12-23"
+    "fiyatKaynagi": null,
+    "kaynaklar": [],
+    "sonDogrulama": null
    },
    {
     "id": "logo-netsis",
-    "ad": "Logo Netsis",
-    "kisa": "NS",
+    "ad": "Logo Edge N-Series",
+    "kisa": "EN",
     "sponsorlu": false,
-    "not": "Logo'nun güncel sitesinde ürün \"Logo Netsis Wings\" adıyla geçiyor.",
-    "resmiSite": "https://www.logo.com.tr/en/urun/logo-netsis-wings",
+    "not": "Logo'nun eski Netsis Wings ürün adresi artık bu ürünün sayfasına yönleniyor. Logo'nun ürün listesinde Netsis 3 Enterprise ve Netsis Wings Enterprise da yer alıyor.",
+    "resmiSite": "https://www.logo.com.tr/urun/logo-edge-n-series",
     "olcek": [
      "orta",
      "buyuk"
@@ -121,20 +121,20 @@ const VENDORS = [
     "sektorler": [],
     "ozellikler": {
      "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
-     "stok": "dogrulanmadi",
+     "finans": "kaynakli",
+     "stok": "kaynakli",
      "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
+     "uretim": "kaynakli",
      "crm": "bilinmiyor",
      "ik": "dogrulanmadi",
      "eticaret": "bilinmiyor",
-     "edonusum": "dogrulanmadi",
+     "edonusum": "kaynakli",
      "mobil": "kaynakli",
      "bulut": "bilinmiyor",
      "api": "bilinmiyor",
      "entegrasyon": "bilinmiyor",
-     "raporlama": "bilinmiyor",
-     "yerinde": "dogrulanmadi",
+     "raporlama": "kaynakli",
+     "yerinde": "kaynakli",
      "cokSirket": "dogrulanmadi"
     },
     "digerModuller": [
@@ -142,13 +142,13 @@ const VENDORS = [
      "Satın Alma",
      "Dış Ticaret"
     ],
-    "lisans": null,
+    "lisans": "Basic, Standard ve Enterprise paketler; kullanıcı artırımı ve bazı modüller ayrıca ücretli",
     "fiyat": null,
     "teknikDestek": null,
-    "fiyatKaynagi": null,
+    "fiyatKaynagi": "https://cdn.logo.com.tr/Files/logocomtr/Uploads/Documents/logo-edge-n-series-basic-fiyat-listesi.pdf",
     "kaynaklar": [
      {
-      "url": "https://www.logo.com.tr/en/urun/logo-netsis-wings",
+      "url": "https://www.logo.com.tr/urun/logo-edge-n-series",
       "tarih": "2026-12-23"
      }
     ],
@@ -159,7 +159,7 @@ const VENDORS = [
     "ad": "Logo j-Platform",
     "kisa": "JP",
     "sponsorlu": false,
-    "resmiSite": "https://www.logo.com.tr/en/urun/logo-j-platform",
+    "resmiSite": "https://www.logo.com.tr/urun/logo-j-platform",
     "olcek": [
      "orta",
      "buyuk"
@@ -167,22 +167,22 @@ const VENDORS = [
     "kurulum": "Web Tabanlı",
     "sektorler": [],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
+     "muhasebe": "kaynakli",
+     "finans": "kaynakli",
      "stok": "dogrulanmadi",
      "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
+     "uretim": "kaynakli",
      "crm": "bilinmiyor",
-     "ik": "dogrulanmadi",
+     "ik": "kaynakli",
      "eticaret": "bilinmiyor",
-     "edonusum": "dogrulanmadi",
+     "edonusum": "kaynakli",
      "mobil": "dogrulanmadi",
      "bulut": "dogrulanmadi",
      "api": "bilinmiyor",
-     "entegrasyon": "bilinmiyor",
+     "entegrasyon": "kaynakli",
      "raporlama": "bilinmiyor",
      "yerinde": "bilinmiyor",
-     "cokSirket": "dogrulanmadi"
+     "cokSirket": "kaynakli"
     },
     "digerModuller": [
      "Satış",
@@ -190,13 +190,13 @@ const VENDORS = [
      "Bayilik Yönetimi",
      "Web Tabanlı Erişim"
     ],
-    "lisans": "Tek seferlik lisans veya kiralama",
+    "lisans": "Firma \"esnek lisanslama ve barındırma seçenekleri\" belirtiyor",
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [
      {
-      "url": "https://www.logo.com.tr/en/urun/logo-j-platform",
+      "url": "https://www.logo.com.tr/urun/logo-j-platform",
       "tarih": "2026-12-23"
      }
     ],
@@ -207,8 +207,8 @@ const VENDORS = [
     "ad": "Logo Wings ERP",
     "kisa": "LW",
     "sponsorlu": false,
-    "not": "Bu adla ayrı bir resmi ürün sayfası bulunamadı.",
-    "resmiSite": "https://www.logo.com.tr",
+    "not": "Logo'nun güncel ürün listesinde bu adla bir ürün yok (Tiger Wings Enterprise ve Netsis Wings Enterprise var). Aşağıdakiler eski kayıttır.",
+    "resmiSite": "https://www.logo.com.tr/logo-a-z-urunler",
     "olcek": [
      "orta",
      "buyuk"
@@ -266,11 +266,11 @@ const VENDORS = [
      "ticaret"
     ],
     "ozellikler": {
-     "muhasebe": "kaynakli",
+     "muhasebe": "dogrulanmadi",
      "finans": "dogrulanmadi",
      "stok": "dogrulanmadi",
      "depo": "dogrulanmadi",
-     "uretim": "kaynakli",
+     "uretim": "dogrulanmadi",
      "crm": "bilinmiyor",
      "ik": "dogrulanmadi",
      "eticaret": "bilinmiyor",
@@ -294,13 +294,9 @@ const VENDORS = [
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": null,
-    "kaynaklar": [
-     {
-      "url": "https://akinsoft.com/program/akinsoft-wolvox-erp-programi-erp-mrp-on-muhasebe--woo9",
-      "tarih": "2026-12-23"
-     }
-    ],
-    "sonDogrulama": "2026-12-23"
+    "kaynaklar": [],
+    "sonDogrulama": null,
+    "not": "Firmanın sitesi otomatik erişimi reddettiği için özellikler bu turda doğrulanamadı."
    },
    {
     "id": "octoplus",
@@ -341,7 +337,8 @@ const VENDORS = [
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [],
-    "sonDogrulama": null
+    "sonDogrulama": null,
+    "not": "Firmanın sitesi otomatik erişimi reddettiği için özellikler bu turda doğrulanamadı."
    }
   ]
  },
@@ -354,7 +351,7 @@ const VENDORS = [
     "ad": "Mikro Fly",
     "kisa": "MFly",
     "sponsorlu": false,
-    "resmiSite": null,
+    "resmiSite": "https://www.mikro.com.tr/urun-karsilastirma/",
     "olcek": [
      "mikro"
     ],
@@ -387,29 +384,30 @@ const VENDORS = [
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [],
-    "sonDogrulama": null
+    "sonDogrulama": null,
+    "not": "Mikro'nun karşılaştırma tablosunda sütun başlıkları ile içerik tutarsız göründüğü için bu ürünün özellikleri henüz doğrulanmadı."
    },
    {
     "id": "mikro-jump",
     "ad": "Mikro Jump",
     "kisa": "MJump",
     "sponsorlu": false,
-    "resmiSite": null,
+    "resmiSite": "https://www.mikro.com.tr/urun-karsilastirma/",
     "olcek": [
      "kucuk"
     ],
     "kurulum": "On-premise / Bulut",
     "sektorler": [],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
-     "stok": "dogrulanmadi",
+     "muhasebe": "kaynakli",
+     "finans": "kaynakli",
+     "stok": "kaynakli",
      "depo": "bilinmiyor",
-     "uretim": "bilinmiyor",
-     "crm": "bilinmiyor",
-     "ik": "bilinmiyor",
-     "eticaret": "bilinmiyor",
-     "edonusum": "dogrulanmadi",
+     "uretim": "kaynakli",
+     "crm": "yok",
+     "ik": "yok",
+     "eticaret": "kaynakli",
+     "edonusum": "kaynakli",
      "mobil": "bilinmiyor",
      "bulut": "dogrulanmadi",
      "api": "bilinmiyor",
@@ -425,19 +423,29 @@ const VENDORS = [
      "Parti / Lot / Seri",
      "Hizmet Sözleşmeleri"
     ],
-    "lisans": null,
-    "fiyat": null,
+    "lisans": "Kiralama veya lisans; 20 kullanıcıya kadar ek lisans",
+    "fiyat": "Ana paket ₺52.650, yenileme ₺21.950 (firmanın fiyat listesi, 23.12.2026; e-dönüşüm, üretim gibi modüller ayrıca ücretli; KDV durumu sayfada belirtilmemiş)",
     "teknikDestek": null,
-    "fiyatKaynagi": null,
-    "kaynaklar": [],
-    "sonDogrulama": null
+    "fiyatKaynagi": "https://www.mikro.com.tr/fiyat-listesi/",
+    "kaynaklar": [
+     {
+      "url": "https://www.mikro.com.tr/urun-karsilastirma/",
+      "tarih": "2026-12-23"
+     },
+     {
+      "url": "https://www.mikro.com.tr/fiyat-listesi/",
+      "tarih": "2026-12-23"
+     }
+    ],
+    "sonDogrulama": "2026-12-23",
+    "not": "Üretim, firmanın tablosunda \"Temel Üretim\" olarak geçiyor."
    },
    {
     "id": "mikro-run",
     "ad": "Mikro Run (ERP)",
     "kisa": "MRun",
     "sponsorlu": false,
-    "resmiSite": null,
+    "resmiSite": "https://www.mikro.com.tr/urun-karsilastirma/",
     "olcek": [
      "orta",
      "buyuk"
@@ -474,7 +482,8 @@ const VENDORS = [
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [],
-    "sonDogrulama": null
+    "sonDogrulama": null,
+    "not": "Mikro'nun karşılaştırma tablosunda sütun başlıkları ile içerik tutarsız göründüğü için bu ürünün özellikleri henüz doğrulanmadı."
    }
   ]
  },
@@ -487,7 +496,7 @@ const VENDORS = [
     "ad": "Nebim V3 ERP",
     "kisa": "NV3",
     "sponsorlu": false,
-    "resmiSite": "https://www.nebim.com.tr/en/nebim-v3-overview",
+    "resmiSite": "https://www.nebim.com.tr/tr/nebim-v3-uygulamalari",
     "olcek": [
      "orta",
      "buyuk"
@@ -497,18 +506,18 @@ const VENDORS = [
      "perakende"
     ],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
+     "muhasebe": "kaynakli",
      "finans": "kaynakli",
-     "stok": "dogrulanmadi",
-     "depo": "bilinmiyor",
+     "stok": "kaynakli",
+     "depo": "kaynakli",
      "uretim": "kaynakli",
-     "crm": "dogrulanmadi",
-     "ik": "dogrulanmadi",
-     "eticaret": "bilinmiyor",
+     "crm": "kaynakli",
+     "ik": "kaynakli",
+     "eticaret": "kaynakli",
      "edonusum": "kaynakli",
-     "mobil": "bilinmiyor",
+     "mobil": "kaynakli",
      "bulut": "bilinmiyor",
-     "api": "kaynakli",
+     "api": "dogrulanmadi",
      "entegrasyon": "kaynakli",
      "raporlama": "kaynakli",
      "yerinde": "dogrulanmadi",
@@ -523,11 +532,19 @@ const VENDORS = [
      "Çok Ülke Desteği",
      "Konsinye Yönetimi"
     ],
-    "lisans": null,
+    "lisans": "Modüler; sürümlere göre mağaza ve kullanıcı sınırı var (üst sürümde sınırsız)",
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [
+     {
+      "url": "https://www.nebim.com.tr/tr/nebim-v3-uygulamalari",
+      "tarih": "2026-12-23"
+     },
+     {
+      "url": "https://www.nebim.com.tr/tr/nebim-v3-surumleri",
+      "tarih": "2026-12-23"
+     },
      {
       "url": "https://www.nebim.com.tr/en/nebim-v3-overview",
       "tarih": "2026-12-23"
@@ -546,8 +563,8 @@ const VENDORS = [
     "ad": "UyumERP",
     "kisa": "UE",
     "sponsorlu": false,
-    "not": "2023 tarihli basın haberlerine göre Uyumsoft ERP çözümlerini LioX markası altında topladı; güncel durumunu firmadan teyit edin.",
-    "resmiSite": null,
+    "not": "Uyumsoft'un güncel sitesinde \"UyumERP\" adlı ayrı bir ürün görmedik; ERP ürünü LioX ERP olarak sunuluyor. Aşağıdakiler eski kayıttır.",
+    "resmiSite": "https://www.uyumsoft.com/erp-programi",
     "olcek": [
      "orta"
     ],
@@ -589,27 +606,27 @@ const VENDORS = [
     "ad": "ERP LioX",
     "kisa": "LX",
     "sponsorlu": false,
-    "resmiSite": null,
+    "resmiSite": "https://www.uyumsoft.com/liox-erp",
     "olcek": [
      "orta"
     ],
     "kurulum": "Bulut (SaaS)",
     "sektorler": [],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
-     "stok": "dogrulanmadi",
-     "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
-     "crm": "bilinmiyor",
-     "ik": "dogrulanmadi",
-     "eticaret": "bilinmiyor",
+     "muhasebe": "kaynakli",
+     "finans": "kaynakli",
+     "stok": "kaynakli",
+     "depo": "kaynakli",
+     "uretim": "kaynakli",
+     "crm": "kaynakli",
+     "ik": "kaynakli",
+     "eticaret": "kaynakli",
      "edonusum": "bilinmiyor",
      "mobil": "dogrulanmadi",
      "bulut": "dogrulanmadi",
      "api": "dogrulanmadi",
      "entegrasyon": "dogrulanmadi",
-     "raporlama": "dogrulanmadi",
+     "raporlama": "kaynakli",
      "yerinde": "bilinmiyor",
      "cokSirket": "bilinmiyor"
     },
@@ -622,8 +639,13 @@ const VENDORS = [
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": null,
-    "kaynaklar": [],
-    "sonDogrulama": null
+    "kaynaklar": [
+     {
+      "url": "https://www.uyumsoft.com/liox-erp",
+      "tarih": "2026-12-23"
+     }
+    ],
+    "sonDogrulama": "2026-12-23"
    }
   ]
  },
@@ -679,7 +701,8 @@ const VENDORS = [
     "teknikDestek": null,
     "fiyatKaynagi": null,
     "kaynaklar": [],
-    "sonDogrulama": null
+    "sonDogrulama": null,
+    "not": "Firmanın sitesi otomatik erişimi reddettiği için özellikler bu turda doğrulanamadı."
    }
   ]
  },
@@ -692,7 +715,7 @@ const VENDORS = [
     "ad": "caniasERP",
     "kisa": "CA",
     "sponsorlu": false,
-    "resmiSite": "https://canias.com/en/caniaserp-modules/wsr",
+    "resmiSite": "https://canias.com/tr/caniaserp-modules/",
     "olcek": [
      "orta",
      "buyuk"
@@ -703,20 +726,20 @@ const VENDORS = [
      "savunma-havacilik"
     ],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
-     "finans": "dogrulanmadi",
-     "stok": "dogrulanmadi",
-     "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
-     "crm": "dogrulanmadi",
-     "ik": "dogrulanmadi",
+     "muhasebe": "kaynakli",
+     "finans": "kaynakli",
+     "stok": "kaynakli",
+     "depo": "kaynakli",
+     "uretim": "kaynakli",
+     "crm": "kaynakli",
+     "ik": "kaynakli",
      "eticaret": "bilinmiyor",
-     "edonusum": "bilinmiyor",
+     "edonusum": "kaynakli",
      "mobil": "bilinmiyor",
      "bulut": "dogrulanmadi",
      "api": "kaynakli",
      "entegrasyon": "kaynakli",
-     "raporlama": "bilinmiyor",
+     "raporlama": "kaynakli",
      "yerinde": "dogrulanmadi",
      "cokSirket": "bilinmiyor"
     },
@@ -734,7 +757,11 @@ const VENDORS = [
     "fiyatKaynagi": null,
     "kaynaklar": [
      {
-      "url": "https://canias.com/en/caniaserp-modules/wsr",
+      "url": "https://canias.com/tr/caniaserp-modules/",
+      "tarih": "2026-12-23"
+     },
+     {
+      "url": "https://canias.com/tr/erp/",
       "tarih": "2026-12-23"
      }
     ],
@@ -761,21 +788,21 @@ const VENDORS = [
      "hizmet"
     ],
     "ozellikler": {
-     "muhasebe": "kaynakli",
-     "finans": "kaynakli",
+     "muhasebe": "dogrulanmadi",
+     "finans": "dogrulanmadi",
      "stok": "dogrulanmadi",
      "depo": "dogrulanmadi",
      "uretim": "dogrulanmadi",
-     "crm": "kaynakli",
-     "ik": "kaynakli",
-     "eticaret": "kaynakli",
+     "crm": "dogrulanmadi",
+     "ik": "dogrulanmadi",
+     "eticaret": "dogrulanmadi",
      "edonusum": "bilinmiyor",
      "mobil": "dogrulanmadi",
-     "bulut": "kaynakli",
+     "bulut": "dogrulanmadi",
      "api": "bilinmiyor",
      "entegrasyon": "dogrulanmadi",
      "raporlama": "bilinmiyor",
-     "yerinde": "kaynakli",
+     "yerinde": "dogrulanmadi",
      "cokSirket": "bilinmiyor"
     },
     "digerModuller": [
@@ -784,17 +811,13 @@ const VENDORS = [
      "Proje Yönetimi",
      "Seri / Lot Takibi"
     ],
-    "lisans": "Sunucu bazlı sınırsız kullanıcı lisansı; bulut kiralama veya kendi sunucunuzda kurulum",
+    "lisans": null,
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": "https://www.workcube.com/tr/all-in-one-prices-erp-crm-hr",
-    "kaynaklar": [
-     {
-      "url": "https://www.workcube.com/tr/finance-accounting-budget-management",
-      "tarih": "2026-12-23"
-     }
-    ],
-    "sonDogrulama": "2026-12-23"
+    "kaynaklar": [],
+    "sonDogrulama": null,
+    "not": "Firmanın sitesi otomatik erişimi reddettiği için özellikler bu turda doğrulanamadı."
    }
   ]
  },
@@ -817,11 +840,11 @@ const VENDORS = [
      "uretim"
     ],
     "ozellikler": {
-     "muhasebe": "dogrulanmadi",
+     "muhasebe": "kaynakli",
      "finans": "dogrulanmadi",
      "stok": "dogrulanmadi",
-     "depo": "dogrulanmadi",
-     "uretim": "dogrulanmadi",
+     "depo": "kaynakli",
+     "uretim": "kaynakli",
      "crm": "dogrulanmadi",
      "ik": "dogrulanmadi",
      "eticaret": "bilinmiyor",
@@ -830,8 +853,8 @@ const VENDORS = [
      "bulut": "kaynakli",
      "api": "bilinmiyor",
      "entegrasyon": "bilinmiyor",
-     "raporlama": "dogrulanmadi",
-     "yerinde": "dogrulanmadi",
+     "raporlama": "kaynakli",
+     "yerinde": "kaynakli",
      "cokSirket": "bilinmiyor"
     },
     "digerModuller": [
@@ -919,11 +942,11 @@ const VENDORS = [
     "kurulum": "On-premise / Bulut",
     "sektorler": [],
     "ozellikler": {
-     "muhasebe": "kaynakli",
-     "finans": "kaynakli",
-     "stok": "kaynakli",
+     "muhasebe": "dogrulanmadi",
+     "finans": "dogrulanmadi",
+     "stok": "dogrulanmadi",
      "depo": "dogrulanmadi",
-     "uretim": "kaynakli",
+     "uretim": "dogrulanmadi",
      "crm": "bilinmiyor",
      "ik": "dogrulanmadi",
      "eticaret": "bilinmiyor",
@@ -945,13 +968,9 @@ const VENDORS = [
     "fiyat": null,
     "teknikDestek": null,
     "fiyatKaynagi": null,
-    "kaynaklar": [
-     {
-      "url": "https://en.vegayazilim.com.tr/about-us/",
-      "tarih": "2026-12-23"
-     }
-    ],
-    "sonDogrulama": "2026-12-23"
+    "kaynaklar": [],
+    "sonDogrulama": null,
+    "not": "Firmanın sitesi bu turda sertifika hatası verdiği için özellikler doğrulanamadı."
    }
   ]
  }

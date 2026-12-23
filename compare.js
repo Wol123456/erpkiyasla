@@ -5,14 +5,14 @@
   const $ = s => document.querySelector(s);
   const q = new URLSearchParams(location.search).get('urunler');
   let secili = [...new Set((q || '').split(',').filter(id => byId.has(id)))].slice(0, 4);
-  const durum = d => d === 'kaynakli' ? '<span class="st st-k">✓ Var</span>' : d === 'dogrulanmadi' ? '<span class="st st-d">Var · doğrulanmadı</span>' : '<span class="st st-b">Bilinmiyor</span>';
+  const durum = d => d === 'yok' ? '<span class="st st-y">✗ Yok · kaynaklı</span>' : d === 'kaynakli' ? '<span class="st st-k">✓ Var</span>' : d === 'dogrulanmadi' ? '<span class="st st-d">Var · doğrulanmadı</span>' : '<span class="st st-b">Bilinmiyor</span>';
   const bilin = t => t ? t : '<span class="st st-b">Bilinmiyor</span>';
   const link = (u, t) => u ? `<a href="${u}" rel="noopener" target="_blank">${t}</a>` : '<span class="st st-b">Bilinmiyor</span>';
 
   function satirlar(ps) {
     const rows = Object.keys(ETIKET).map(k => [ETIKET[k] === 'Mobil' ? 'Mobil uygulama' : ETIKET[k] === 'Bulut' ? 'Bulut desteği' : ETIKET[k], ps.map(p => p.ozellikler[k]), ps.map(p => durum(p.ozellikler[k]))]);
     rows.push(['Lisans', ps.map(p => p.lisans), ps.map(p => bilin(p.lisans))]);
-    rows.push(['Fiyat', ps.map(p => p.fiyat), ps.map(p => p.fiyat || (p.fiyatKaynagi ? link(p.fiyatKaynagi, 'Resmi fiyat sayfası') : '<span class="st st-b">Bilinmiyor</span>'))]);
+    rows.push(['Fiyat', ps.map(p => p.fiyat), ps.map(p => p.fiyat ? `${p.fiyat} ${link(p.fiyatKaynagi, 'Kaynak')}` : (p.fiyatKaynagi ? link(p.fiyatKaynagi, 'Resmi fiyat sayfası') : '<span class="st st-b">Bilinmiyor</span>'))]);
     rows.push(['Teknik destek', ps.map(p => p.teknikDestek), ps.map(p => bilin(p.teknikDestek))]);
     rows.push(['Resmi kaynak', ps.map(() => 0), ps.map(p => link(p.resmiSite, 'Siteyi aç'))]);
     rows.push(['Son doğrulama', ps.map(() => 0), ps.map(p => bilin(p.sonDogrulama && p.sonDogrulama.split('-').reverse().join('.')))]);

@@ -3,7 +3,7 @@
   const ETIKET = { muhasebe: 'Muhasebe', finans: 'Finans', stok: 'Stok', depo: 'Depo', uretim: 'Üretim', crm: 'CRM', ik: 'İnsan kaynakları', eticaret: 'E-ticaret', edonusum: 'E-dönüşüm', mobil: 'Mobil', bulut: 'Bulut', api: 'API', entegrasyon: 'Entegrasyon', raporlama: 'Raporlama' };
   const SEKTOR = { uretim: 'Üretim', ticaret: 'Toptan / Ticaret', perakende: 'Perakende', 'e-ticaret': 'E-ticaret', 'restoran-otel': 'Restoran / Otel', hizmet: 'Hizmet', 'savunma-havacilik': 'Savunma / Havacılık' };
   const OLCEK = { mikro: '1–9 çalışan', kucuk: '10–49 çalışan', orta: '50–249 çalışan', buyuk: '250+ çalışan' };
-  const DEGER = { kaynakli: 1, dogrulanmadi: 0.7, bilinmiyor: 0 };
+  const DEGER = { kaynakli: 1, dogrulanmadi: 0.7, bilinmiyor: 0, yok: 0 };
   const AGIRLIK = { modul: 55, sektor: 15, olcek: 15, kurulum: 10, sube: 5 };
   const band = n => n < 10 ? 'mikro' : n < 50 ? 'kucuk' : n < 250 ? 'orta' : 'buyuk';
   const urunler = vendors => vendors.flatMap(v => v.urunler.map(p => ({ ...p, firma: v.firma, renk: v.renk })));
@@ -18,6 +18,7 @@
       for (const m of moduller) {
         const d = p.ozellikler[m];
         if (d === 'kaynakli') art.push(`${ETIKET[m]}: resmi kaynakta görüldü`);
+        else if (d === 'yok') eksi.push(`${ETIKET[m]}: firmaya göre yok`);
         else if (d === 'dogrulanmadi') art.push(`${ETIKET[m]}: kayıtlarımızda var (doğrulanmadı)`);
         else eksik.push(ETIKET[m]);
       }
@@ -45,8 +46,7 @@
     const toplam = kalem.reduce((t, k) => t + k.agirlik, 0);
     const alinan = kalem.reduce((t, k) => t + k.alinan, 0);
     if (c.butce > 0) eksi.push('Bütçe uyumu hesaplanamadı: doğrulanmış fiyat yok');
-    if (c.kullanici >= 25 && p.id === 'workcube') art.push('Sunucu bazlı sınırsız kullanıcı lisansı (resmi kaynak)');
-    else if (c.kullanici > 0) eksi.push(`${c.kullanici} kullanıcı için lisans koşulu bilinmiyor`);
+    if (c.kullanici > 0) eksi.push(`${c.kullanici} kullanıcı için lisans koşulu bilinmiyor`);
     const kaynakli = moduller.filter(m => p.ozellikler[m] === 'kaynakli').length;
     return { urun: p, yuzde: toplam ? Math.round(100 * alinan / toplam) : 0, kalem, art, eksi, eksik, kaynakli };
   }
