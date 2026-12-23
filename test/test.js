@@ -1,25 +1,31 @@
 // node test/test.js — veri, puanlama, bağlantı ve tarayıcı testleri
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
 const root = path.join(__dirname, '..');
-const V = require('../erp-data.js'), S = require('../score.js');
-const ALL = S.urunler(V);
+const S = require('../score.js');
+const { KATEGORI, urunler: ALL } = require('../src/katalog.js');
 
-const HEPSI = S.tum(V);
-assert.strictEqual(new Set(HEPSI.map(p => p.id)).size, HEPSI.length, 'tekil kimlik');
+assert.strictEqual(new Set(ALL.map(p => p.id)).size, ALL.length, 'tekil kimlik');
+assert.strictEqual(new Set(ALL.map(p => p.ad)).size, ALL.length, 'tekil ad');
+const DURUM = ['Aktif satışta', 'Aktif kullanımda, yeni satış durumu doğrulanmalı', 'Satış durumu belirsiz', 'Satışı sona ermiş', 'Desteği sona ermiş'];
+const kats = new Set(KATEGORI.map(k => k.id));
 for (const p of ALL) {
-  assert(p.kaynaklar.length && p.sonDogrulama && p.resmiSite, p.id + ': kaynak eksik');
-  for (const d of Object.values(p.ozellikler)) assert(['var', 'yok'].includes(d), p.id);
+  assert(DURUM.includes(p.durum), p.id + ': durum');
+  assert(p.kategoriler.length && p.kategoriler.every(k => kats.has(k)), p.id + ': kategori');
+  if (p.durum === 'Satış durumu belirsiz') assert(!p.ozellikler && !p.fiyat, p.id + ': teyitsiz üründe iddia');
+  if (p.ozellikler) assert(p.kaynaklar && p.sonDogrulama && p.url, p.id + ': kaynak eksik');
+  for (const [k, d] of Object.entries(p.ozellikler || {})) assert(S.ETIKET[k] && ['var', 'yok'].includes(d), p.id + ': ' + k);
+  if (p.fiyat) assert(p.fiyatKaynagi, p.id + ': fiyat kaynağı');
 }
+for (const k of KATEGORI) assert(ALL.some(p => p.kategoriler.includes(k.id)), k.id + ': boş kategori');
 const c = { sektor: 'uretim', moduller: ['muhasebe', 'crm', 'uretim'] };
-const r = S.oner(V, c);
+const r = S.oner(ALL, c);
 assert.strictEqual(r.length, 3);
-r.forEach(x => assert(x.yuzde > 0 && x.yuzde <= 100));
-const sponsorlu = JSON.parse(JSON.stringify(V));
-sponsorlu.forEach(v => v.urunler.forEach((p, i) => { p.sponsorlu = i === 0; }));
-assert.deepStrictEqual(S.oner(sponsorlu, c).map(x => x.urun.id), r.map(x => x.urun.id), 'sponsorluk sıralamayı etkilememeli');
-console.log('✓ veri ve puanlama');
+r.forEach(x => assert(x.yuzde > 0 && x.yuzde <= 100 && x.urun.kategoriler.includes('erp')));
+assert.deepStrictEqual(S.oner(ALL.map((p, i) => ({ ...p, sponsorlu: i % 2 === 0 })), c).map(x => x.urun.id), r.map(x => x.urun.id), 'sponsorluk sıralamayı etkilememeli');
+console.log(`✓ veri: ${ALL.length} ürün, ${KATEGORI.length} kategori, puanlama`);
 
-const pages = [...fs.readdirSync(root), ...fs.readdirSync(path.join(root, 'erp')).map(f => 'erp/' + f)].filter(f => f.endsWith('.html'));
+const tara = d => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (['.git', 'node_modules', 'src', 'test', 'assets'].includes(e.name) ? [] : tara(path.join(d, e.name))) : e.name.endsWith('.html') ? [path.posix.join(d, e.name)] : []);
+const pages = tara('.');
 let links = 0;
 for (const f of pages) {
   const h = fs.readFileSync(path.join(root, f), 'utf8');
@@ -55,16 +61,20 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `${f} @${w}: yatay taşma ${over}px`);
     }
-    await p.goto(base + 'karsilastir.html?urunler=mikro-jump,canias,nebim-v3,<x>');
+    await p.goto(base + 'karsilastir.html?kategori=erp&urunler=mikro-jump,canias,nebim-v3,<x>');
     assert.strictEqual(await p.locator('#tablo thead th').count(), 4);
     const satir = await p.locator('#tablo tbody tr').count();
-    assert(satir >= 6);
+    assert(satir >= 8, 'satır ' + satir);
     await p.check('#fark');
     assert(await p.locator('#tablo tbody tr').count() < satir);
     await p.click('[data-id="abas"]'); await p.click('[data-id="liox"]');
     assert((await p.textContent('#durum')).includes('En fazla 4'));
-    const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert(over <= 0, 'karşılaştırma taşması ' + over);
+    await p.selectOption('#kategori', 'crm');
+    assert(await p.isHidden('[data-id="abas"]'));
+    await p.goto(base + 'karsilastir.html?urunler=pipedrive,hubspot-crm');
+    const crm = await p.textContent('#tablo');
+    assert(crm.includes('Satış fırsatı takibi') && !crm.includes('Muhasebe'), 'CRM ölçütleri');
+    assert(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'karşılaştırma taşması');
     await p.goto(base + 'kesif.html');
     await p.selectOption('[name=sektor]', 'uretim');
     await p.check('[value=muhasebe]');
@@ -72,11 +82,26 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     assert.strictEqual(await p.locator('.result').count(), 3);
     await p.goto(base + 'index.html');
     if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="fiyatlar.html"]')); }
-    await p.fill('[name=q]', 'logo'); await p.click('.search button');
-    assert.strictEqual(await p.locator('[data-search]:visible').count(), 3);
+    await p.fill('.searchbox [name=q]', 'logo'); await p.click('.searchbox button');
+    await p.waitForURL(/katalog\.html\?q=logo/);
+    const logo = ALL.filter(x => x.uretici === 'Logo Yazılım').length;
+    const gorunen = () => p.locator('#liste > article:visible').count();
+    assert.strictEqual(await gorunen(), logo, 'arama');
+    await p.click('#filtre button[type=reset]');
+    await p.waitForFunction(n => document.querySelectorAll('#liste > article:not([hidden])').length === n, ALL.length);
+    await p.selectOption('[name=kategori]', 'crm');
+    assert.strictEqual(await gorunen(), ALL.filter(x => x.kategoriler.includes('crm')).length, 'kategori filtresi');
+    await p.check('[name=deneme]');
+    assert.strictEqual(await gorunen(), ALL.filter(x => x.kategoriler.includes('crm') && x.deneme).length, 'deneme filtresi');
+    await p.selectOption('[name=sirala]', 'ad');
+    const adlar = await p.locator('#liste > article:visible h3').allTextContents();
+    assert.deepStrictEqual(adlar, [...adlar].sort((a, b) => a.localeCompare(b, 'tr')), 'sıralama');
+    await p.click('#liste > article:visible [data-ekle] >> nth=0'); await p.click('#liste > article:visible [data-ekle] >> nth=1');
+    await p.click('#sepet a');
+    assert.strictEqual(await p.locator('#tablo thead th').count(), 3, 'sepetten karşılaştırma');
     await p.close();
   }
   assert.deepStrictEqual(errors, []);
-  console.log('✓ tarayıcı: 360 / 768 / 1280 px, karşılaştırma, keşif, arama, menü');
+  console.log('✓ tarayıcı: 360 / 768 / 1280 px, karşılaştırma, keşif, arama, filtre, sıralama, menü');
   await b.close(); srv.close();
 })().catch(e => { console.error(e.message); process.exit(1); });

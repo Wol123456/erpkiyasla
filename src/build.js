@@ -1,30 +1,41 @@
 // Sayfa üreticisi:  node src/build.js   (çıktılar depo köküne yazılır, mevcut adresler korunur)
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-const VENDORS = require('../erp-data.js');
 const S = require('../score.js');
-const TUM = S.tum(VENDORS), ALL = S.urunler(VENDORS);
-const DIGER = TUM.filter(p => !p.ozellikler && p.resmiSite);
+const { KATEGORI, urunler: ALL, DURUM_BELIRSIZ } = require('./katalog.js');
 const SITE = 'https://erpkiyasla.com/';
 const REPO_ISSUES = 'https://github.com/Wol123456/erpkiyasla/issues';
 const TARIH = '2026-12-23';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const trDate = d => d.split('-').reverse().join('.');
+const KAT = new Map(KATEGORI.map(k => [k.id, k]));
+const byId = new Map(ALL.map(p => [p.id, p]));
+const icinde = k => ALL.filter(p => p.kategoriler.includes(k));
+const URETICILER = [...new Set(ALL.map(p => p.uretici))].sort((a, b) => a.localeCompare(b, 'tr'));
+// Katalog sırası: resmi sayfasından özelliği okunan ürünler önce; sonra ada göre. Sponsorluk yoktur.
+const bilgi = p => p.ozellikler ? Object.values(p.ozellikler).filter(d => d === 'var').length : 0;
+const sirala = list => [...list].sort((a, b) => (a.durum === DURUM_BELIRSIZ) - (b.durum === DURUM_BELIRSIZ) || bilgi(b) - bilgi(a) || a.ad.localeCompare(b.ad, 'tr'));
 
 const I = {
   logo: '<path d="M4 5h16M4 12h10M4 19h16"/><path d="m16 9 4 3-4 3"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   find: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', compare: '<path d="M8 4v16M16 4v16M3 8h5M16 16h5"/>', price: '<path d="M4 7h16v11H4z"/><circle cx="12" cy="12.5" r="2.5"/>',
-  uretim: '<path d="M3 21V9l6 4V9l6 4V4h5v17z"/>', ticaret: '<path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/>', perakende: '<path d="M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6"/>',
-  'e-ticaret': '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>', 'restoran-otel': '<path d="M6 3v8a3 3 0 0 0 3 3v7M9 3v7M18 21V3c-3 2-4 5-4 9h4"/>',
-  hizmet: '<path d="M4 8h16v12H4zM9 8V4h6v4M4 13h16"/>', 'savunma-havacilik': '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/>', check: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zm-3 9 2 2 4-4"/>'
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', calc: '<path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', briefcase: '<path d="M4 8h16v12H4zM9 8V4h6v4M4 13h16"/>',
+  boxes: '<path d="M3 13h8v8H3zM13 13h8v8h-8zM8 3h8v8H8z"/>', factory: '<path d="M3 21V9l6 4V9l6 4V4h5v17z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/>',
+  badge: '<path d="M4 6h16v14H4zM10 3h4v5h-4z"/><circle cx="9" cy="13" r="2"/><path d="M14 12h3M14 16h3"/>', box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  chart: '<path d="M4 20h16M7 17v-6M12 17V5M17 17v-9"/>', kanban: '<path d="M4 4h16v16H4zM9 4v10M15 4v6"/>', doc: '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13l2 2 4-4"/>',
+  store: '<path d="M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6"/>', cloud: '<path d="M7 19a5 5 0 1 1 .8-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 18 19z"/>',
+  check: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zm-3 9 2 2 4-4"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'
 };
 const icon = n => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-const NAV = [['erp/index.html', 'ERP\'ler'], ['karsilastir.html', 'Karşılaştır'], ['fiyatlar.html', 'Fiyatlar'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
+const NAV = [['katalog.html', 'Katalog'], ['erp-programlari/index.html', 'ERP'], ['karsilastir.html', 'Karşılaştır'], ['fiyatlar.html', 'Fiyatlar'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
 
 function page(file, { title, desc, body, ld = [], scripts = [], noindex }) {
   const up = file.includes('/') ? '../' : '';
   const base = file === '404.html' ? '/' : up;
-  const url = SITE + (file === 'index.html' ? '' : file);
+  const adres = file.endsWith('/index.html') && file !== 'erp/index.html' ? file.slice(0, -10) : file;
+    const url = SITE + (file === 'index.html' ? '' : adres);
   const crumb = file === 'index.html' ? [] : [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: SITE }, { '@type': 'ListItem', position: 2, name: title.split(' | ')[0], item: url }] }];
   const nav = NAV.map(([h, t]) => `<a href="${base}${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   const logo = `<a class="logo" href="${base}index.html">${icon('logo')}<span>ERP<span>Kıyasla</span></span></a>`;
@@ -55,10 +66,10 @@ ${[...crumb, ...ld].map(o => `<script type="application/ld+json">${JSON.stringif
 ${body}
 </main>
 <footer class="footer"><div class="wrap"><div class="cols">
-<div>${logo}<p>Türkiye'deki işletmeler için bağımsız ERP keşif ve karşılaştırma rehberi.</p></div>
-<div><h2>Araçlar</h2><a href="${base}kesif.html">ERP Bul</a><a href="${base}karsilastir.html">ERP Karşılaştır</a><a href="${base}fiyatlar.html">Fiyat Rehberi</a></div>
-<div><h2>Keşfet</h2><a href="${base}erp/index.html">Tüm ERP'ler</a><a href="${base}blog.html">Uzman Rehberleri</a><a href="${base}yorumlar.html">Kullanıcı Yorumları</a></div>
-<div><h2>Güven</h2><a href="${base}metodoloji.html">Metodoloji</a><a href="${base}gizlilik.html">Gizlilik</a><a href="${base}kullanim-sartlari.html">Kullanım Şartları</a><a href="${REPO_ISSUES}" rel="noopener">Hata / düzeltme bildir</a></div>
+<div>${logo}<p>Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.</p></div>
+<div><h2>Kategoriler</h2>${KATEGORI.slice(0, 7).map(k => `<a href="${base}${k.slug}/index.html">${k.ad}</a>`).join('')}</div>
+<div><h2>Diğer kategoriler</h2>${KATEGORI.slice(7).map(k => `<a href="${base}${k.slug}/index.html">${k.ad}</a>`).join('')}<a href="${base}bulut-erp/index.html">Bulut ERP</a></div>
+<div><h2>Araçlar ve güven</h2><a href="${base}katalog.html">Yazılım kataloğu</a><a href="${base}karsilastir.html">Karşılaştır</a><a href="${base}kesif.html">ERP Bul</a><a href="${base}fiyatlar.html">Fiyat rehberi</a><a href="${base}erp/index.html">Tüm ERP'ler</a><a href="${base}metodoloji.html">Metodoloji</a><a href="${base}yorumlar.html">Kullanıcı yorumları</a><a href="${base}gizlilik.html">Gizlilik</a><a href="${base}kullanim-sartlari.html">Kullanım şartları</a><a href="${REPO_ISSUES}" rel="noopener">Hata bildir</a></div>
 </div><p class="legal">© 2026 erpkiyasla.com · Ürün adları ve markalar sahiplerine aittir. Bilgiler satın alma öncesinde firmadan teyit edilmelidir.</p></div></footer>
 ${[...scripts, 'app.js'].map(s => `<script src="${base}${s}" defer></script>`).join('\n')}
 </body>
@@ -68,117 +79,183 @@ ${[...scripts, 'app.js'].map(s => `<script src="${base}${s}" defer></script>`).j
   fs.writeFileSync(path.join(root, file), html);
 }
 
-const head = (crumb, h1, p, up = '') => `<div class="page-head wrap"><div class="crumb"><a href="${up}index.html">Ana Sayfa</a> / ${crumb}</div><h1>${h1}</h1><p>${p}</p></div>`;
-const sayi = p => Object.values(p.ozellikler).filter(d => d === 'var').length;
-const kart = (p, up = '') => `<a class="card" href="${up}erp/${p.id}.html" data-search="${esc(p.ad + ' ' + p.firma)}" data-sectors="${p.sektorler.join(' ')}"><span class="mark">${esc(p.kisa)}</span><h3>${esc(p.ad)}</h3><p>${esc(p.firma)}</p><div class="tags">${p.sektorler.map(s => `<span class="tag">${S.SEKTOR[s]}</span>`).join('')}<span class="tag">${sayi(p)} doğrulanmış özellik</span></div></a>`;
-const sektorSec = `<select name="sektor"><option value="">Seçin</option>${Object.entries(S.SEKTOR).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>`;
+const head = (crumb, h1, p, up = '', ek = '') => `<div class="hero page-head"><div class="wrap"><div class="crumbs"><a href="${up}index.html">Ana Sayfa</a> / ${crumb}</div><h1>${h1}</h1><p>${p}</p>${ek}</div></div>`;
+
+// ── Ürün kartı ──
+const renk = p => [...p.uretici].reduce((t, c) => t + c.charCodeAt(0), 0) % 6;
+const mono = p => `<span class="mono m${renk(p)}" aria-hidden="true">${esc(p.uretici.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr'))}</span>`;
+const durumRozet = p => `<span class="dot${p.durum === 'Aktif satışta' ? ' ok' : ''}">${p.durum}</span>`;
+const ozet = p => p.ozellikler ? Object.keys(p.ozellikler).filter(k => p.ozellikler[k] === 'var').slice(0, 4).map(k => `<span class="tag f">${S.ETIKET[k]}</span>`).join('') : '';
+const dis = (u, t, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+function kart(p, up = '') {
+  const has = Object.keys(p.ozellikler || {}).filter(k => p.ozellikler[k] === 'var');
+  const destek = p.durum === DURUM_BELIRSIZ ? [] : [...new Set([...has, ...(p.kategoriler.includes('crm') ? ['crm'] : []), ...(p.kategoriler.includes('mrp') ? ['mrp'] : []), ...(p.kategoriler.includes('uretim') ? ['uretim'] : []), ...(p.kategoriler.includes('muhasebe') ? ['muhasebe'] : [])])];
+  const d = { ad: p.ad, uretici: p.uretici, search: [p.ad, p.uretici, p.aile, ...p.kategoriler.map(k => KAT.get(k).ad)].join(' ').toLocaleLowerCase('tr'), kategori: p.kategoriler.join(' '), sektor: (p.sektorler || []).join(' '), olcek: (p.olcek || []).join(' '), dagitim: (p.dagitim || []).join(' '), lisans: (p.lisans || []).join(' '), deneme: p.deneme ? 1 : 0, ozellik: destek.join(' '), fiyat: p.fiyat ? 1 : 0 };
+  return `<article class="card pcard" ${Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>
+<div class="phead">${mono(p)}<div><h3><a href="${up}${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)}</small></div></div>
+<p>${esc(p.aciklama)}</p>
+<div class="tags">${p.kategoriler.slice(0, 4).map(k => `<span class="tag">${KAT.get(k).ad}</span>`).join('')}${(p.olcek || []).map(o => `<span class="tag">${S.OLCEK[o]}</span>`).join('')}</div>
+${ozet(p) ? `<div class="tags">${ozet(p)}</div>` : ''}
+<div class="meta">${durumRozet(p)}${p.url ? dis(p.url, 'Resmi site ↗') : ''}</div>
+<div class="pfoot"><a class="btn btn-light btn-sm" href="${up}${p.sayfa}">Ürün detayı</a><button type="button" class="btn btn-light btn-sm" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button></div></article>`;
+}
+const sepet = (up = '') => `<div id="sepet" data-hedef="${up}karsilastir.html" hidden><span></span><a class="btn btn-primary btn-sm" href="${up}karsilastir.html">Karşılaştır</a><button type="button" id="sepet-sil">Temizle</button></div>`;
+const secenek = (o, bos = 'Tümü') => `<option value="">${bos}</option>` + Object.entries(o).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+const nesne = list => Object.fromEntries(list.map(x => [x, x]));
+const katalogBolumu = (list, up = '', { kategoriFiltresi = true } = {}) => {
+  const sektor = Object.fromEntries(Object.entries(S.SEKTOR).filter(([k]) => list.some(p => (p.sektorler || []).includes(k))));
+  return `<div class="wrap catalog"><details class="filter-toggle card" open><summary>Filtreler</summary><form id="filtre" class="filters">
+<label>Ara<input type="search" name="q" placeholder="Ürün, firma…"></label>
+${kategoriFiltresi ? `<label>Kategori<select name="kategori">${secenek(Object.fromEntries(KATEGORI.map(k => [k.id, k.ad])))}</select></label>` : ''}
+<label>Üretici<select name="uretici">${secenek(nesne(URETICILER.filter(u => list.some(p => p.uretici === u))))}</select></label>
+<label>Sektör<select name="sektor">${secenek(sektor)}</select></label>
+<label>İşletme ölçeği<select name="olcek">${secenek(S.OLCEK)}</select></label>
+<label>Bulut / yerinde<select name="dagitim">${secenek(S.DAGITIM)}</select></label>
+<label>Lisans modeli<select name="lisans">${secenek(S.LISANS)}</select></label>
+<fieldset><legend>Olanaklar</legend><label class="check"><input type="checkbox" name="deneme" value="1">Ücretsiz deneme</label>${[['mobil', 'Mobil destek'], ['uretim', 'Üretim desteği'], ['muhasebe', 'Muhasebe desteği'], ['crm', 'CRM desteği'], ['mrp', 'MRP desteği']].map(([v, t]) => `<label class="check"><input type="checkbox" name="ozellik" value="${v}">${t}</label>`).join('')}</fieldset>
+<p class="muted" style="font-size:.78rem">Bir filtre, yalnızca o bilgiyi resmi kaynağında gördüğümüz ürünleri gösterir.</p>
+<button type="reset" class="btn btn-light btn-sm">Filtreleri temizle</button></form></details>
+<div><div class="results-head"><b id="sayi" aria-live="polite">${list.length} ürün</b><label>Sırala <select name="sirala" form="filtre"><option value="onerilen">Bilgi zenginliği</option><option value="ad">Ürün adı (A–Z)</option><option value="uretici">Üretici (A–Z)</option><option value="fiyat">Fiyatı yayınlananlar</option></select></label></div>
+<p id="arama-bos" class="note" hidden>Bu filtrelerle eşleşen ürün yok. Filtrelerden birini kaldırın.</p>
+<div class="grid" id="liste">${sirala(list).map((p, i) => kart(p, up).replace('data-ad=', `data-sira="${i}" data-ad=`)).join('')}</div></div></div>${sepet(up)}`;
+};
+const itemList = list => ({ '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: list.length, itemListElement: sirala(list).map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.ad, url: SITE + p.sayfa })) });
+
 const yazilar = [
   ['art1', 'Rehber', "KOBİ'ler İçin ERP Seçim Rehberi", "KOBİ'ler ERP seçerken nelere bakmalı, nasıl karar vermeli?", '2025-06-01'],
   ['art2', 'Bulut ERP', 'Bulut ERP mi, On-Premise mi? Hangisi Size Uygun?', 'İki kurulum modelinin güçlü ve zayıf yönleri.', '2025-05-01'],
   ['art3', 'İpuçları', 'ERP Seçiminde Yapılan 7 Kritik Hata', 'ERP projelerini zora sokan stratejik hatalar ve önlemleri.', '2025-05-01']
 ];
-const yaziKart = () => yazilar.map(([id, kat, b, o]) => `<a class="card" href="blog.html#${id}"><p class="eyebrow">${kat}</p><h3>${b}</h3><p>${o}</p></a>`).join('');
+const yaziKart = () => yazilar.map(([id, kat, b, o]) => `<a class="card vs reveal" href="blog.html#${id}"><p class="eyebrow">${kat}</p><h3>${b}</h3><p class="muted">${o}</p></a>`).join('');
 
-// ANA SAYFA — "Popüler" yerine ölçülebilir ölçüt: en çok kaynaklı bilgisi olan ürünler
-const one = [...ALL].sort((a, b) => sayi(b) - sayi(a) || a.ad.localeCompare(b.ad, 'tr'));
+// ── Ana sayfa ──
+const one = ['logo-tiger3-ent', 'nebim-v3', 'canias', 'dynamics-bc', 'odoo', 'parasut', 'logo-isbasi', 'pipedrive', 'mikro-jump'].map(id => byId.get(id));
+const enCok = Math.max(...KATEGORI.map(k => icinde(k.id).length));
+const vsler = [['erp', 'canias', 'nebim-v3'], ['crm', 'pipedrive', 'hubspot-crm'], ['muhasebe', 'parasut', 'kolaybi']];
+const vsKart = ([k, a, b]) => {
+  const [x, y] = [byId.get(a), byId.get(b)];
+  const ol = S.OLCUT[KAT.get(k).grup].filter(o => x.ozellikler[o] === 'var' || y.ozellikler[o] === 'var').slice(0, 6);
+  return `<a class="card vs reveal" href="karsilastir.html?kategori=${k}&urunler=${a},${b}"><p class="eyebrow">${KAT.get(k).ad}</p><div class="vs-names">${esc(x.ad)} <em>vs</em> ${esc(y.ad)}</div><div class="matrix" aria-hidden="true">${ol.map(o => `<div><span>${S.ETIKET[o]}</span><i class="${x.ozellikler[o] === 'var' ? 'on' : ''}"></i><i class="${y.ozellikler[o] === 'var' ? 'on' : ''}"></i></div>`).join('')}</div><b>Karşılaştırmayı aç →</b></a>`;
+};
+const fiyatli = sirala(ALL.filter(p => p.fiyat));
+const fiyatSatir = (p, up = '') => `<div class="row"><div><b><a href="${up}${p.sayfa}">${esc(p.ad)}</a></b><small>${esc(p.uretici)}</small></div><div>${esc(p.fiyat)}</div>${dis(p.fiyatKaynagi, 'Kaynak ↗')}</div>`;
+const sektorler = Object.entries(S.SEKTOR).map(([k, v]) => [k, v, ALL.filter(p => (p.sektorler || []).includes(k))]).filter(x => x[2].length);
+const sektorIkon = { uretim: 'factory', perakende: 'store', ticaret: 'box', hizmet: 'briefcase', musavir: 'calc' };
+
 page('index.html', {
-  title: "ERPKıyasla | Türkiye'nin bağımsız ERP karşılaştırma rehberi",
-  desc: "Türkiye'deki ERP yazılımlarını arayın, işletmenize uygun olanları bulun, yan yana karşılaştırın ve fiyat bilgisine resmi kaynaktan ulaşın.",
-  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ERPKıyasla', url: SITE, inLanguage: 'tr' }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'ERPKıyasla', url: SITE, logo: SITE + 'assets/og.png' }],
-  body: `<div class="hero"><div class="wrap"><p class="eyebrow">Bağımsız ERP keşif platformu</p><h1>ERP kararınızı <em>kanıta dayalı</em> verin</h1>
-<p>${ALL.length} ERP ürününü firmaların resmi sayfalarından doğrulanmış bilgilerle inceleyin.</p>
-<div class="actions"><a class="btn btn-primary" href="kesif.html">${icon('find')}ERP bul</a><a class="btn btn-light" href="karsilastir.html">${icon('compare')}ERP karşılaştır</a><a class="btn btn-light" href="fiyatlar.html">${icon('price')}Fiyatları incele</a></div></div></div>
-<div class="wrap"><form class="search" action="erp/index.html" role="search"><input name="q" type="search" aria-label="ERP ara" placeholder="ERP veya firma adı arayın: Logo, DİA, Workcube…"><button class="btn btn-primary">Ara</button></form></div>
-<section><div class="wrap"><div class="head"><div><p class="eyebrow">Akıllı keşif</p><h2>Sektörünüzle başlayın</h2><p>Sonraki adımda ihtiyaç duyduğunuz modülleri seçersiniz.</p></div></div>
-<form class="card form-grid" action="kesif.html"><label class="field">Sektör ${sektorSec}</label><div class="actions"><button class="btn btn-primary">ERP bul</button></div></form></div></section>
-<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">ERP yazılımları</p><h2>Doğrulanmış ürünler</h2><p>Doğrulanmış özellik sayısına göre sıralanır. Sponsorlu yerleşim yoktur.</p></div><a href="erp/index.html">Tümünü gör →</a></div><div class="grid">${one.map(p => kart(p)).join('')}</div></div></section>
-<section><div class="wrap"><div class="head"><div><p class="eyebrow">Karşılaştırma</p><h2>2–4 ERP'yi yan yana koyun</h2><p>Doğrulanmış kriterler, farkları vurgulama, paylaşılabilir bağlantı ve yazdırılabilir rapor.</p></div></div>
-<div class="grid">${[['logo-tiger,logo-netsis', 'Logo Edge T-Series · N-Series'], ['canias,nebim-v3,liox', 'caniasERP · Nebim V3 · LioX'], ['mikro-jump,logo-tiger', 'Mikro Jump · Logo Edge T']].map(([u, t]) => `<a class="card" href="karsilastir.html?urunler=${u}">${icon('compare')}<h3>${t}</h3><p>Karşılaştırmayı aç →</p></a>`).join('')}</div></div></section>
-<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">Sektörel keşif</p><h2>Sektörünüze göre bakın</h2></div></div><div class="grid">${Object.entries(S.SEKTOR).map(([k, v]) => `<a class="card" href="erp/index.html?sektor=${k}">${icon(k)}<h3>${v}</h3><p>${ALL.filter(p => p.sektorler.includes(k)).length} ürün</p></a>`).join('')}</div></div></section>
-<section><div class="wrap grid two"><div class="card">${icon('price')}<h2>Fiyat rehberi</h2><p>Resmi fiyat listeleri ve yayımlanmış rakamlar.</p><p><a class="btn btn-ghost" href="fiyatlar.html">ERP fiyatlarını incele</a></p></div>
-<div class="card">${icon('check')}<h2>Değerlendirme metodolojisi</h2><p>İhtiyaç eşleşmesi %80, sektör %20. Yalnızca resmi sayfadan okunan bilgi puan alır.</p><p><a class="btn btn-ghost" href="metodoloji.html">Nasıl puanlıyoruz?</a></p></div></div></section>
-<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">Uzman rehberleri</p><h2>Satın almadan önce okuyun</h2></div><a href="blog.html">Tüm rehberler →</a></div><div class="grid">${yaziKart()}</div></div></section>
-<section><div class="wrap"><div class="head"><div><p class="eyebrow">Güven</p><h2>Neden güvenebilirsiniz?</h2></div></div><div class="grid">${[['check', 'Uydurma puan ve yorum yok', 'Kaynağı olmayan puan, yorum veya istatistik yayınlamıyoruz.'], ['find', 'Her bilgi kaynaklı', 'Ürün sayfalarında resmi kaynak ve doğrulama tarihi yer alır.'], ['compare', 'Sıralama satın alınamaz', 'Sponsorlu içerik olursa açıkça etiketlenir; puanı etkilemez.']].map(([i, b, t]) => `<div class="card">${icon(i)}<h3>${b}</h3><p>${t}</p></div>`).join('')}</div></div></section>`
+  title: "ERPKıyasla | ERP, muhasebe, CRM ve MRP yazılımlarını karşılaştırın",
+  desc: "Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.",
+  ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ERPKıyasla', url: SITE, inLanguage: 'tr', potentialAction: { '@type': 'SearchAction', target: SITE + 'katalog.html?q={q}', 'query-input': 'required name=q' } }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'ERPKıyasla', url: SITE, logo: SITE + 'assets/og.png' }],
+  body: `<div class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">İşletme yazılımı keşif platformu</p><h1>Doğru yazılımı bulun, <em>yan yana</em> karşılaştırın</h1>
+<p>Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.</p>
+<div class="actions"><a class="btn btn-primary" href="katalog.html">${icon('find')}Kataloğu keşfet</a><a class="btn btn-ghost" href="kesif.html">${icon('check')}Bana uygun ERP'yi bul</a></div>
+<div class="facts"><div><b>${ALL.length}</b><span>yazılım ürünü</span></div><div><b>${URETICILER.length}</b><span>üretici</span></div><div><b>${KATEGORI.length}</b><span>kategori</span></div></div></div>
+<div class="panel"><h2>Katalogdaki ürün dağılımı</h2><div class="bars">${[...KATEGORI].sort((a, b) => icinde(b.id).length - icinde(a.id).length).slice(0, 9).map(k => `<a href="${k.slug}/index.html"><span>${k.ad}</span><i><b style="width:${Math.round(100 * icinde(k.id).length / enCok)}%"></b></i><em>${icinde(k.id).length}</em></a>`).join('')}</div></div></div></div>
+<div class="wrap"><div class="searchbox"><form action="katalog.html" role="search"><input name="q" type="search" aria-label="Yazılım ara" placeholder="Ürün veya firma adı: Logo, Odoo, Paraşüt…"><select name="kategori" aria-label="Kategori">${secenek(Object.fromEntries(KATEGORI.map(k => [k.id, k.ad])), 'Tüm kategoriler')}</select><select name="olcek" aria-label="İşletme ölçeği">${secenek(S.OLCEK, 'Her ölçek')}</select><button class="btn btn-primary">${icon('find')}Ara</button></form>
+<div class="quick">Hızlı bakış:${[['erp', 'ERP'], ['on-muhasebe', 'Ön muhasebe'], ['crm', 'CRM'], ['mrp', 'MRP']].map(([k, t]) => `<a class="chip" href="katalog.html?kategori=${k}">${t}</a>`).join('')}</div></div></div>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Kategoriler</p><h2>İhtiyacınızdan başlayın</h2><p>Bir ürün birden fazla kategoride yer alabilir.</p></div><a href="katalog.html">Tüm katalog →</a></div>
+<div class="cats">${KATEGORI.map(k => `<a class="cat reveal${['erp', 'muhasebe', 'crm', 'uretim'].includes(k.id) ? ' big' : ''}" href="${k.slug}/index.html"><span class="badge-ic">${icon(k.simge)}</span><span><h3>${k.ad}</h3><small>${k.tanim}</small></span><span class="n">${icinde(k.id).length}</span></a>`).join('')}</div></div></section>
+<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Öne çıkanlar</p><h2>Öne çıkan yazılımlar</h2><p>Editör seçkisidir; popülerlik ölçümü veya ücretli yerleşim değildir.</p></div></div><div class="grid">${one.map(p => kart(p)).join('')}</div></div></section>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Karşılaştırmalar</p><h2>Öne çıkan eşleşmeler</h2><p>Renkli çubuk, özelliğin firmanın resmi sayfasında yer aldığını gösterir.</p></div><a href="karsilastir.html">Kendi karşılaştırmanı yap →</a></div><div class="split">${vsler.map(vsKart).join('')}</div></div></section>
+<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Sektöre göre</p><h2>Sektörünüze yönelik çözümler</h2><p>Üreticinin o sektörü açıkça hedeflediği ürünler.</p></div></div><div class="split">${sektorler.map(([k, v, l]) => `<a class="card vs reveal" href="katalog.html?sektor=${k}"><span class="badge-ic">${icon(sektorIkon[k])}</span><div><h3>${v}</h3><p class="muted">${sirala(l).slice(0, 3).map(p => esc(p.ad)).join(' · ')}</p></div><b>${l.length} ürün →</b></a>`).join('')}</div></div></section>
+<section class="dark"><div class="wrap"><div class="head"><div><p class="eyebrow">Akıllı ERP bulucu</p><h2>Üç adımda kısa liste</h2><p>Sektörünüzü ve ihtiyaçlarınızı seçin; eşleşme oranının nasıl hesaplandığını görün.</p></div><a class="btn btn-primary" href="kesif.html">Bulucuyu başlat</a></div><div class="steps">${[['briefcase', 'Sektörünüz', 'Üretim, perakende, ticaret ve diğerleri.'], ['check', 'İhtiyaçlarınız', 'Muhasebe, stok, üretim, CRM gibi modülleri işaretleyin.'], ['compare', 'Kısa liste', 'En yakın üç ürünü tek tıkla karşılaştırın.']].map(([i, b, t]) => `<div class="reveal"><span class="badge-ic">${icon(i)}</span><h3>${b}</h3><p>${t}</p></div>`).join('')}</div></div></section>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Fiyat rehberi</p><h2>Yayınlanmış fiyatlar</h2><p>Yalnızca üreticinin kendi sayfasında açıkça yazan rakamlar (${trDate(TARIH)}).</p></div><a href="fiyatlar.html">Fiyat rehberinin tamamı →</a></div><div class="rows">${fiyatli.slice(0, 5).map(p => fiyatSatir(p)).join('')}</div></div></section>
+<section class="white"><div class="wrap"><div class="head"><div><p class="eyebrow">Uzman değerlendirmeleri</p><h2>Satın almadan önce okuyun</h2><p>Ürün puanlamıyoruz; doğru soruları sormanız için seçim rehberleri yazıyoruz.</p></div><a href="blog.html">Tüm rehberler →</a></div><div class="split">${yaziKart()}</div></div></section>
+<section class="dark"><div class="wrap"><div class="head"><div><p class="eyebrow">Güven ve metodoloji</p><h2>Bilgiyi nasıl topluyoruz?</h2></div><a class="btn btn-ghost" href="metodoloji.html">Metodolojiyi okuyun</a></div><div class="steps">${[['link', 'Resmi kaynak', 'Özellik ve fiyatlar üreticinin kendi sayfasından okunur; ürün sayfasında bağlantısı durur.'], ['check', 'Uydurma yok', 'Kaynağı olmayan puan, yorum, fiyat veya istatistik yayınlamıyoruz.'], ['compare', 'Sıralama satılmaz', 'Sponsorlu yerleşim yoktur. İleride olursa etiketlenir ve sıralamayı etkilemez.']].map(([i, b, t]) => `<div><span class="badge-ic">${icon(i)}</span><h3>${b}</h3><p>${t}</p></div>`).join('')}</div></div></section>${sepet()}`
 });
+
+page('katalog.html', {
+  title: 'Yazılım Kataloğu: ERP, Muhasebe, CRM, MRP | ERPKıyasla', desc: `${ALL.length} işletme yazılımını kategori, üretici, sektör, ölçek ve kurulum modeline göre arayın, filtreleyin ve karşılaştırın.`,
+  ld: [itemList(ALL)],
+  body: head('Katalog', 'Yazılım kataloğu', `${URETICILER.length} üreticiden ${ALL.length} ürün. Arayın, filtreleyin, en fazla 4 ürünü karşılaştırmaya ekleyin.`) + katalogBolumu(ALL)
+});
+
+// ── Kategori sayfaları ──
+const kategoriSayfasi = (slug, baslik, tanim, list, k) => page(`${slug}/index.html`, {
+  title: `${baslik} (${list.length} ürün) | ERPKıyasla`, desc: tanim, ld: [itemList(list)],
+  body: head(`<a href="../katalog.html">Katalog</a> / ${baslik}`, baslik, tanim, '../', `<div class="actions"><a class="btn btn-primary" href="../karsilastir.html?kategori=${k}">${icon('compare')}Bu kategoride karşılaştır</a></div>`)
+    + katalogBolumu(list, '../', { kategoriFiltresi: false })
+    + `<section class="white"><div class="wrap prose"><h2>Karşılaştırırken neye bakılır?</h2><p>${baslik} değerlendirirken şu ölçütleri kullanıyoruz: ${S.OLCUT[KAT.get(k).grup].map(o => S.ETIKET[o].toLocaleLowerCase('tr')).join(', ')}.</p><h2>İlgili kategoriler</h2><div class="chips">${KATEGORI.filter(x => x.id !== k && list.some(p => p.kategoriler.includes(x.id))).slice(0, 6).map(x => `<a class="chip" href="../${x.slug}/index.html">${x.ad}</a>`).join('')}</div></div></section>`
+});
+const BASLIK = { erp: 'ERP programları', muhasebe: 'Muhasebe programları', 'on-muhasebe': 'Ön muhasebe programları', ticari: 'Ticari programlar', mrp: 'MRP programları', uretim: 'Üretim yönetimi yazılımları', crm: 'CRM programları', ik: 'İK ve bordro programları', stok: 'Stok takip programları', bi: 'İş zekâsı ve raporlama yazılımları', proje: 'Proje yönetimi yazılımları', edonusum: 'e-Dönüşüm ve e-Belge programları', perakende: 'Perakende ve POS programları', bulut: 'Bulut işletme yazılımları' };
+for (const k of KATEGORI) kategoriSayfasi(k.slug, BASLIK[k.id], k.tanim, icinde(k.id), k.id);
+const bulutErp = icinde('erp').filter(p => (p.dagitim || []).includes('bulut') || p.kategoriler.includes('bulut'));
+kategoriSayfasi('bulut-erp', 'Bulut ERP programları', 'Tarayıcı üzerinden, sunucu kurmadan kullanılabilen ERP yazılımları.', bulutErp, 'erp');
 
 page('erp/index.html', {
-  title: "Tüm ERP Yazılımları | ERPKıyasla", desc: "Türkiye'de kullanılan ERP yazılımlarını ad, firma ve sektöre göre arayın.",
-  body: head("ERP'ler", 'ERP yazılımları', 'Ürün veya firma adıyla arayın, sektöre göre süzün. Sıralama alfabetiktir.', '../') + `<section><div class="wrap"><div class="form-grid"><label class="field">Ara <input type="search" data-filter></label><label class="field">Sektör <select data-sector><option value="">Tümü</option>${Object.entries(S.SEKTOR).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label></div><p id="arama-bos" class="note" hidden>Eşleşen ürün bulunamadı.</p><div class="grid toolbar-gap" style="margin-top:22px">${[...ALL].sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(p => kart(p, '../')).join('')}</div><h2 style="margin:40px 0 14px">Diğer ERP'ler</h2><div class="chips">${DIGER.map(p => `<a class="chip" href="${p.id}.html">${esc(p.ad)}</a>`).join('')}</div></div></section>`
+  title: 'Tüm ERP Yazılımları | ERPKıyasla', desc: "Türkiye'de kullanılan ERP yazılımlarını ad, üretici ve sektöre göre arayın.",
+  body: head("ERP'ler", 'ERP yazılımları', 'Ürün veya firma adıyla arayın, ölçeğe ve kurulum modeline göre süzün.', '../') + katalogBolumu(icinde('erp'), '../', { kategoriFiltresi: false })
 });
 
-const durum = d => d === 'yok' ? '<span class="st st-y">✗ Yok</span>' : '<span class="st st-k">✓ Var</span>';
-const dis = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
-const baslik = t => `<h2 style="margin:32px 0 14px">${t}</h2>`;
-for (const p of TUM) {
-  const crumb = `<a href="index.html">ERP'ler</a> / ${esc(p.ad)}`;
-  const site = p.resmiSite ? `<a class="btn btn-ghost" href="${esc(p.resmiSite)}" target="_blank" rel="noopener">Firmanın sitesi</a>` : '';
-  if (!p.ozellikler) {
-    page(`erp/${p.id}.html`, {
-      title: `${p.ad} | ERPKıyasla`, desc: `${p.ad} (${p.firma})`, noindex: true,
-      body: head(crumb, esc(p.ad), esc(p.firma), '../') + `<section><div class="wrap">${p.not ? `<p class="note">${esc(p.not)}</p>` : ''}<div class="actions"><a class="btn btn-primary" href="index.html">Doğrulanmış ERP'leri gör</a>${site}</div></div></section>`
-    });
-    continue;
-  }
-  const benzer = ALL.filter(x => x.id !== p.id).sort((a, b) => sayi(b) - sayi(a) || a.ad.localeCompare(b.ad, 'tr')).slice(0, 3);
-  const satir = Object.entries(S.ETIKET).filter(([k]) => p.ozellikler[k]).map(([k, v]) => `<tr><th scope="row">${v}</th><td>${durum(p.ozellikler[k])}</td></tr>`).join('')
-    + (p.lisans ? `<tr><th scope="row">Lisans</th><td>${esc(p.lisans)}</td></tr>` : '')
-    + (p.fiyatKaynagi ? `<tr><th scope="row">Fiyat</th><td>${p.fiyat ? esc(p.fiyat) + '<br>' : ''}${dis(p.fiyatKaynagi, 'Resmi fiyat listesi')}</td></tr>` : '');
-  page(`erp/${p.id}.html`, {
-    title: `${p.ad}: özellikler ve modüller | ERPKıyasla`, desc: `${p.ad} (${p.firma}) için resmi kaynaktan doğrulanmış modüller ve özellikler.`,
-    ld: [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: p.ad, applicationCategory: 'BusinessApplication', publisher: { '@type': 'Organization', name: p.firma } }],
-    body: head(crumb, esc(p.ad), `${esc(p.firma)} · Doğrulama tarihi: ${trDate(p.sonDogrulama)}`, '../') + `<section><div class="wrap">
-${p.not ? `<p class="note">${esc(p.not)}</p>` : ''}
-<div class="actions"><a class="btn btn-primary" href="../karsilastir.html?urunler=${p.id},${benzer[0].id}">Karşılaştır</a>${site}</div>
-${baslik('Özellikler')}<div class="table-wrap"><table><tbody>${satir}</tbody></table></div>
-${baslik('Kaynaklar')}${p.kaynaklar.map(k => `<p>${dis(k.url, esc(new URL(k.url).hostname + new URL(k.url).pathname))}</p>`).join('')}
-${baslik('Diğer ERP\'ler')}<div class="grid">${benzer.map(x => kart(x, '../')).join('')}</div></div></section>`
+// ── Ürün sayfaları ──
+for (const p of ALL) {
+  const up = '../', ana = KAT.get(p.kategoriler[0]);
+  const benzer = sirala(ALL.filter(x => x.id !== p.id && x.kategoriler.includes(ana.id) && x.durum !== DURUM_BELIRSIZ)).sort((a, b) => (b.uretici !== p.uretici) - (a.uretici !== p.uretici)).slice(0, 3);
+  const satir = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
+  const olanak = p.ozellikler ? Object.entries(p.ozellikler).map(([k, v]) => `<span class="tag${v === 'var' ? ' f' : ''}">${v === 'var' ? '✓' : '✗'} ${S.ETIKET[k]}</span>`).join('') : '';
+  page(p.sayfa, {
+    title: `${p.ad}: özellikler ve fiyat bilgisi | ERPKıyasla`, desc: `${p.ad} (${p.uretici}): ${p.aciklama}`,
+    ld: [{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: p.ad, description: p.aciklama, applicationCategory: 'BusinessApplication', publisher: { '@type': 'Organization', name: p.uretici }, ...(p.url ? { sameAs: p.url } : {}) }],
+    body: head(`<a href="${up}${ana.slug}/index.html">${ana.ad}</a> / ${esc(p.ad)}`, esc(p.ad), `${esc(p.uretici)} · ${esc(p.aciklama)}`, up,
+      `<div class="actions"><button type="button" class="btn btn-primary" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button>${benzer[0] ? `<a class="btn btn-ghost" href="${up}karsilastir.html?kategori=${ana.id}&urunler=${p.id},${benzer[0].id}">${esc(benzer[0].ad)} ile karşılaştır</a>` : ''}${p.url ? dis(p.url, 'Resmi ürün sayfası ↗', 'btn btn-ghost') : ''}</div>`)
+      + `<section><div class="wrap">${p.not ? `<p class="note" style="margin-bottom:22px">${esc(p.not)}</p>` : ''}<div class="detail"><div class="rows">
+${olanak ? `<div class="card"><h2>Özellikler</h2><div class="tags">${olanak}</div><p class="muted" style="margin-top:12px;font-size:.85rem">Bir modülün bulunması her pakete dahil olduğu anlamına gelmez.</p></div>` : ''}
+<div class="card"><h2>Fiyat</h2><p>${p.fiyat ? esc(p.fiyat) : p.fiyatKaynagi ? 'Güncel fiyatlar üreticinin fiyat sayfasında.' : 'Teklif alın.'}</p>${p.fiyatKaynagi ? `<p>${dis(p.fiyatKaynagi, 'Resmi fiyat sayfası ↗')}</p>` : ''}</div>
+${p.kaynaklar ? `<div class="card"><h2>Kaynaklar</h2>${p.kaynaklar.map(k => `<p>${dis(k.url, esc(new URL(k.url).hostname + new URL(k.url).pathname))}</p>`).join('')}</div>` : ''}</div>
+<aside class="card"><h2>Ürün bilgileri</h2><dl class="spec">${satir('Üretici', p.ureticiUrl ? dis(p.ureticiUrl, esc(p.uretici)) : esc(p.uretici))}${satir('Ürün ailesi', esc(p.aile))}${satir('Kategoriler', p.kategoriler.map(k => `<a href="${up}${KAT.get(k).slug}/index.html">${KAT.get(k).ad}</a>`).join(', '))}${satir('Hedef ölçek', p.olcek && p.olcek.map(o => S.OLCEK[o]).join(', '))}${satir('Sektörler', p.sektorler && p.sektorler.map(s => S.SEKTOR[s]).join(', '))}${satir('Kurulum', p.dagitim && p.dagitim.map(d => S.DAGITIM[d]).join(', '))}${satir('Lisans', p.lisansNot ? esc(p.lisansNot) : p.lisans && p.lisans.map(l => S.LISANS[l]).join(', '))}${satir('Ücretsiz deneme', p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme))}${satir('Satış durumu', durumRozet(p))}${satir('Son doğrulama', p.sonDogrulama && trDate(p.sonDogrulama))}</dl></aside></div>
+${benzer.length ? `<h2 style="margin:40px 0 16px">Benzer ürünler</h2><div class="grid">${benzer.map(x => kart(x, up)).join('')}</div>` : ''}</div></section>${sepet(up)}`
   });
 }
 
 page('karsilastir.html', {
-  title: 'ERP Karşılaştırma | ERPKıyasla', desc: '2, 3 veya 4 ERP yazılımını doğrulanmış kriterlerde yan yana karşılaştırın; bağlantı paylaşın veya yazdırın.',
-  scripts: ['erp-data.js', 'score.js', 'compare.js'],
-  body: head('Karşılaştır', 'ERP karşılaştırma', 'En az 2, en fazla 4 ürün seçin. Yalnızca seçtiğiniz tüm ürünlerde doğrulanmış kriterler gösterilir; farklı satırlar turkuaz çizgiyle işaretlenir.') + `<section><div class="wrap"><div class="picker">${VENDORS.map(v => ({ ...v, urunler: v.urunler.filter(p => p.ozellikler) })).filter(v => v.urunler.length).map(v => `<div class="vendor"><strong>${esc(v.firma)}</strong><div class="chips">${v.urunler.map(p => `<button type="button" class="chip" data-id="${p.id}" aria-pressed="false">${esc(p.ad)}</button>`).join('')}</div></div>`).join('')}</div>
-<div class="toolbar"><strong id="sayac">0 / 4 seçildi</strong><label><input type="checkbox" id="fark"> Yalnızca farklar</label><button class="btn btn-ghost" id="paylas" type="button">Bağlantıyı kopyala</button><button class="btn btn-ghost" id="yazdir" type="button">Yazdır / PDF</button><span id="durum" role="status" class="muted"></span></div>
-<p id="bos" class="note">Karşılaştırma için en az 2 ürün seçin.</p><div id="sonuc" hidden><div class="table-wrap"><table id="tablo"></table></div><p class="muted">Bir modülün bulunması her pakete dahil olduğu anlamına gelmez. Kaynak: erpkiyasla.com</p></div></div></section>`
+  title: 'Yazılım Karşılaştırma: ERP, CRM, Muhasebe, MRP | ERPKıyasla', desc: '2, 3 veya 4 yazılımı kendi kategorisinin ölçütleriyle yan yana karşılaştırın; bağlantı paylaşın veya yazdırın.',
+  scripts: ['katalog.js', 'score.js', 'compare.js'],
+  body: head('Karşılaştır', 'Yazılım karşılaştırma', 'Kategori seçin, ardından 2–4 ürün işaretleyin. Her kategori kendi ölçütleriyle karşılaştırılır.') + `<section><div class="wrap"><div class="picker card"><div class="toolbar" style="margin-top:0"><label for="kategori">Kategori</label><select id="kategori">${KATEGORI.map(k => `<option value="${k.id}">${k.ad}</option>`).join('')}</select></div><div class="chips">${sirala(ALL).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(p => `<button type="button" class="chip" data-id="${p.id}" data-kats="${p.kategoriler.join(' ')}" aria-pressed="false">${esc(p.ad)}</button>`).join('')}</div></div>
+<div class="toolbar"><strong id="sayac">0 / 4 seçildi</strong><label><input type="checkbox" id="fark"> Yalnızca farklar</label><button class="btn btn-light btn-sm" id="paylas" type="button">Bağlantıyı kopyala</button><button class="btn btn-light btn-sm" id="yazdir" type="button">Yazdır / PDF</button><span id="durum" role="status" class="muted"></span></div>
+<p id="bos" class="note">Karşılaştırma için en az 2 ürün seçin.</p><div id="sonuc" hidden><div class="table-wrap"><table id="tablo"></table></div><p class="muted" style="margin-top:12px;font-size:.85rem">Özellik satırları yalnızca seçtiğiniz tüm ürünlerde bilgi olduğunda gösterilir. Kaynak: erpkiyasla.com</p></div></div></section>`
 });
 
+const sektorSec = `<select name="sektor">${secenek(S.SEKTOR, 'Seçin')}</select>`;
 page('kesif.html', {
   title: 'ERP Bul | ERPKıyasla', desc: 'Sektörünüze ve ihtiyaçlarınıza göre en uygun ERP önerilerini açıklamalı eşleşme oranıyla görün.',
-  scripts: ['erp-data.js', 'score.js', 'finder.js'],
-  body: head('ERP Bul', 'İşletmenize uygun ERP', 'Yanıtlarınız tarayıcınızda işlenir; hiçbir yere gönderilmez veya kaydedilmez.') + `<section><div class="wrap"><form id="kesif" class="card"><div class="form-grid"><label class="field">Sektör ${sektorSec}</label></div>
-<fieldset><legend>İhtiyaç duyduklarınız</legend><div class="checks">${Object.entries(S.ETIKET).filter(([k]) => ALL.filter(p => p.ozellikler[k] === 'var').length >= 2).map(([k, v]) => `<label><input type="checkbox" name="modul" value="${k}">${v}</label>`).join('')}</div></fieldset>
-<button class="btn btn-primary">ERP öner</button></form><div id="oneriler" aria-live="polite" style="margin-top:36px"></div></div></section>`
+  scripts: ['katalog.js', 'score.js', 'finder.js'],
+  body: head('ERP Bul', 'İşletmenize uygun ERP', 'Yanıtlarınız tarayıcınızda işlenir; hiçbir yere gönderilmez veya kaydedilmez.') + `<section><div class="wrap"><form id="kesif" class="card form"><fieldset><legend>Sektör</legend>${sektorSec}</fieldset>
+<fieldset><legend>İhtiyaç duyduklarınız</legend><div class="checks">${S.OLCUT.erp.filter(k => S.adaylar(ALL).filter(p => p.ozellikler[k] === 'var').length >= 2).map(k => `<label><input type="checkbox" name="modul" value="${k}">${S.ETIKET[k]}</label>`).join('')}</div></fieldset>
+<div><button class="btn btn-primary">ERP öner</button></div></form><div id="oneriler" aria-live="polite" style="margin-top:36px"></div></div></section>`
 });
 
-const fiyatli = ALL.filter(p => p.fiyatKaynagi);
+const listeli = sirala(ALL.filter(p => !p.fiyat && p.fiyatKaynagi));
 page('fiyatlar.html', {
-  title: 'ERP Fiyat Rehberi | ERPKıyasla', desc: 'ERP firmalarının yayımladığı fiyatlar ve resmi fiyat listeleri.',
-  body: head('Fiyatlar', 'ERP fiyat rehberi', 'Firmaların yayımladığı fiyat listeleri. Diğer ürünler için firmadan teklif alın.') + `<section><div class="wrap"><div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Fiyat</th><th>Kaynak</th></tr></thead><tbody>${fiyatli.map(p => `<tr><th scope="row"><a href="erp/${p.id}.html">${esc(p.ad)}</a></th><td>${p.fiyat ? esc(p.fiyat) : 'Resmi listede'}</td><td>${dis(p.fiyatKaynagi, 'Resmi fiyat listesi')}</td></tr>`).join('')}</tbody></table></div>
-<h2 style="margin:36px 0 14px">Teklif isterken sorun</h2><div class="grid">${[['Lisans', 'Tek seferlik mi, yıllık mı? Kullanıcı başına mı?'], ['Güncelleme', 'Yıllık bakım ve mevzuat güncellemesi dahil mi?'], ['Kurulum ve eğitim', 'Kaç gün, hangi ücretle?'], ['Ek modüller', 'e-Dönüşüm, API ve entegrasyon ayrıca ücretli mi?']].map(([a, b]) => `<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div></section>`
+  title: 'ERP, CRM ve Muhasebe Programı Fiyat Rehberi | ERPKıyasla', desc: 'Üreticilerin yayınladığı yazılım fiyatları ve resmi fiyat sayfaları.',
+  body: head('Fiyatlar', 'Yazılım fiyat rehberi', `Üreticilerin kendi sayfalarında yayınladığı bilgiler (${trDate(TARIH)}). Kampanya ve kur nedeniyle değişebilir.`) + `<section><div class="wrap"><h2 style="margin-bottom:16px">Yayınlanmış rakamlar</h2><div class="rows">${fiyatli.map(p => fiyatSatir(p)).join('')}</div>
+<h2 style="margin:40px 0 16px">Resmi fiyat sayfaları</h2><div class="rows">${listeli.map(p => `<div class="row"><div><b><a href="${p.sayfa}">${esc(p.ad)}</a></b><small>${esc(p.uretici)}</small></div><div class="muted">Güncel fiyatlar üreticinin sayfasında</div>${dis(p.fiyatKaynagi, 'Sayfayı aç ↗')}</div>`).join('')}</div>
+<p class="note" style="margin-top:22px">Diğer ürünler için üreticiden teklif alın.</p>
+<h2 style="margin:36px 0 14px">Teklif isterken sorun</h2><div class="split">${[['Lisans', 'Tek seferlik mi, yıllık mı? Kullanıcı başına mı?'], ['Güncelleme', 'Yıllık bakım ve mevzuat güncellemesi dahil mi?'], ['Kurulum ve eğitim', 'Kaç gün, hangi ücretle?'], ['Ek modüller', 'e-Dönüşüm, API ve entegrasyon ayrıca ücretli mi?']].map(([a, b]) => `<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div></section>`
 });
 
 page('blog.html', {
   title: 'ERP Rehberleri | ERPKıyasla', desc: 'ERP seçimi, bulut ve yerinde kurulum, sık yapılan hatalar üzerine rehberler.',
   ld: yazilar.map(([id, , b, o, d]) => ({ '@context': 'https://schema.org', '@type': 'Article', headline: b, description: o, datePublished: d, dateModified: TARIH, url: SITE + 'blog.html#' + id, author: { '@type': 'Organization', name: 'ERPKıyasla' } })),
-  body: head('Rehberler', 'Uzman rehberleri', 'Satın alma öncesi bilmeniz gerekenler.') + `<section><div class="wrap"><div class="grid">${yaziKart()}</div></div></section>` + yazilar.map(([id, kat, b]) => `<section class="alt" id="${id}"><article class="wrap article"><p class="eyebrow">${kat}</p><h2>${b}</h2>${fs.readFileSync(path.join(__dirname, 'blog', id + '.html'), 'utf8')}<p><a href="kesif.html">İşletmenize uygun ERP'yi bulun →</a></p></article></section>`).join('')
+  body: head('Rehberler', 'Uzman rehberleri', 'Satın alma öncesi bilmeniz gerekenler.') + `<section><div class="wrap"><div class="split">${yaziKart()}</div></div></section>` + yazilar.map(([id, kat, b]) => `<section class="white" id="${id}"><article class="wrap prose"><p class="eyebrow">${kat}</p><h2>${b}</h2>${fs.readFileSync(path.join(__dirname, 'blog', id + '.html'), 'utf8')}<p><a href="kesif.html">İşletmenize uygun ERP'yi bulun →</a></p></article></section>`).join('')
 });
 
-const metin = (file, crumb, h1, p, inner, extra = {}) => page(file, { title: `${h1} | ERPKıyasla`, desc: p, body: head(crumb, h1, p) + `<section><div class="wrap article">${inner}</div></section>`, ...extra });
+const metin = (file, crumb, h1, p, inner, extra = {}) => page(file, { title: `${h1} | ERPKıyasla`, desc: p, body: head(crumb, h1, p) + `<section><div class="wrap prose">${inner}</div></section>`, ...extra });
 metin('metodoloji.html', 'Metodoloji', 'Değerlendirme metodolojisi', 'Hangi bilgiyi yayınladığımız ve eşleşme oranını nasıl hesapladığımız.',
-  `<h2>Hangi bilgiyi yayınlıyoruz?</h2><p>Yalnızca firmanın resmi sayfasında okuduğumuz bilgiyi. Bir özellik bir üründe listelenmiyorsa, o konuda bir şey iddia etmiyoruz. Bir modülün bulunması her pakete dahil olduğu anlamına gelmez.</p>
-<h2>Eşleşme oranı</h2><p>İhtiyaç eşleşmesi ${S.AGIRLIK.modul}, sektör ${S.AGIRLIK.sektor} ağırlık taşır. Yalnızca seçtiğiniz ölçütler hesaba katılır. Eşitlikte ürün adı belirler.</p>
-<h2>Bağımsızlık</h2><p>Şu anda sponsorlu ürün veya ücretli yerleşim yoktur. İleride olursa “Sponsorlu” diye etiketlenir ve puanlama ile sıralamayı etkilemez.</p><h2>Düzeltme</h2><p>Hatalı bilgi gördüyseniz resmi kaynak bağlantısıyla <a href="${REPO_ISSUES}" rel="noopener">bildirin</a>.</p>`);
+  `<h2>Hangi bilgiyi yayınlıyoruz?</h2><p>Özellik ve fiyatları üreticinin resmi sayfasından okuyoruz. Bayi veya üçüncü taraf bilgisini resmi bilgi gibi göstermiyoruz. Bir özellik bir üründe listelenmiyorsa, o konuda bir şey iddia etmiyoruz.</p>
+<h2>Satış durumu</h2><ul><li><b>Aktif satışta:</b> Ürünün resmi sayfasını açtık ve güncel olarak sunulduğunu gördük.</li><li><b>Aktif kullanımda, yeni satış durumu doğrulanmalı:</b> Ürün kullanılıyor, ancak güncel tanıtım başka bir ad altında yapılıyor.</li><li><b>Satış durumu belirsiz:</b> Resmi sayfadan teyit edemedik. Bu ürünler için özellik yayınlamıyoruz.</li><li><b>Satışı sona ermiş / Desteği sona ermiş:</b> Yalnızca üretici açıkça duyurduysa kullanılır.</li></ul>
+<h2>Kategoriye özel karşılaştırma</h2><p>ERP, muhasebe, CRM ve üretim yazılımları ayrı ölçütlerle karşılaştırılır.</p>
+<h2>Eşleşme oranı</h2><p>ERP bulucuda ihtiyaç eşleşmesi ${S.AGIRLIK.modul}, sektör ${S.AGIRLIK.sektor} ağırlık taşır. Eşitlikte ürün adı belirler. Bu bir kalite puanı değildir.</p>
+<h2>Bağımsızlık</h2><p>Sponsorlu ürün veya ücretli yerleşim yoktur. İleride olursa “Sponsorlu” diye etiketlenir ve sıralamayı etkilemez.</p><h2>Düzeltme</h2><p>Hatalı bilgi gördüyseniz resmi kaynak bağlantısıyla <a href="${REPO_ISSUES}" rel="noopener">bildirin</a>.</p>`);
 metin('yorumlar.html', 'Yorumlar', 'Kullanıcı yorumları', 'Henüz doğrulanmış kullanıcı yorumu yayınlamıyoruz.',
-  `<p>Bu sayfada daha önce yer alan özet yorum ve puanların kime ait olduğunu doğrulayamadığımız için hepsini kaldırdık.</p><p>Yorumlar, yazanın ürünü gerçekten kullandığını kontrol edebildiğimiz bir süreç kurulduğunda açılacaktır.</p><p><a class="btn btn-primary" href="karsilastir.html">ERP'leri karşılaştır</a></p>`, { noindex: true });
+  `<p>Bu sayfada daha önce yer alan özet yorum ve puanların kime ait olduğunu doğrulayamadığımız için hepsini kaldırdık.</p><p>Yorumlar, yazanın ürünü gerçekten kullandığını kontrol edebildiğimiz bir süreç kurulduğunda açılacaktır.</p><p><a class="btn btn-primary" href="karsilastir.html">Yazılımları karşılaştır</a></p>`, { noindex: true });
 metin('gizlilik.html', 'Gizlilik', 'Gizlilik', 'Bu sitenin hangi verileri işlediği.',
   `<p>ERPKıyasla üyelik istemez, çerez yerleştirmez ve analiz aracı kullanmaz. Keşif formuna yazdıklarınız tarayıcınızda kalır.</p><p>Site GitHub Pages üzerinde barındırılır; barındırma sağlayıcısı IP adresi gibi teknik erişim kayıtlarını kendi politikasına göre işleyebilir.</p>`);
 metin('kullanim-sartlari.html', 'Kullanım Şartları', 'Kullanım şartları', 'Sitedeki bilgilerin kullanımına ilişkin temel şartlar.',
   `<p>İçerik bilgilendirme amaçlıdır; satın alma, hukuk veya mali danışmanlık değildir. Özellik ve fiyatları karar öncesinde firmadan teyit edin.</p><p>Ürün adları ve markalar sahiplerine aittir. Listelenmek, firmayla ticari ilişki olduğu anlamına gelmez.</p>`);
 page('404.html', { title: 'Sayfa bulunamadı | ERPKıyasla', desc: 'Aradığınız sayfa bulunamadı.', noindex: true, body: head('404', 'Sayfa bulunamadı', 'Adres değişmiş veya hatalı olabilir.').replace(/href="index.html"/, 'href="/index.html"') + '<section><div class="wrap"><a class="btn btn-primary" href="/index.html">Ana sayfaya dön</a></div></section>' });
 
-const urls = ['', 'erp/index.html', 'karsilastir.html', 'kesif.html', 'fiyatlar.html', 'blog.html', 'metodoloji.html', 'gizlilik.html', 'kullanim-sartlari.html', ...ALL.map(p => `erp/${p.id}.html`)];
+const urls = ['', 'katalog.html', 'erp/index.html', 'karsilastir.html', 'kesif.html', 'fiyatlar.html', 'blog.html', 'metodoloji.html', 'gizlilik.html', 'kullanim-sartlari.html', ...KATEGORI.map(k => k.slug + '/'), 'bulut-erp/', ...ALL.map(p => p.sayfa)];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${TARIH}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-fs.writeFileSync(path.join(root, 'assets/favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0b1f3a"/><path d="M8 10h16M8 16h9M8 22h16" stroke="#35d0b5" stroke-width="3" stroke-linecap="round"/></svg>\n');
+fs.writeFileSync(path.join(root, 'katalog.js'), `// Üretilen dosya (node src/build.js). Kaynak: src/urunler.js ve erp-data.js\nconst KATALOG = ${JSON.stringify({ kategoriler: KATEGORI, urunler: ALL })};\n`);
 console.log(`${urls.length} indekslenebilir sayfa üretildi.`);
