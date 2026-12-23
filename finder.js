@@ -12,13 +12,13 @@
       out.innerHTML = '<p class="note">Sektör veya en az bir ihtiyaç seçin.</p>';
       return;
     }
-    const r = Skor.oner(VENDORS, c);
+    const r = Skor.oner(KATALOG.urunler, c);
     if (!r.length) { out.innerHTML = '<p class="note">Bu seçimle eşleşen ürün yok.</p>'; return; }
-    const karsi = r.length > 1 ? `karsilastir.html?urunler=${r.map(x => x.urun.id).join(',')}` : '';
+    const karsi = r.length > 1 ? `karsilastir.html?kategori=erp&urunler=${r.map(x => x.urun.id).join(',')}` : '';
     out.innerHTML = `<h2>Size en yakın ERP'ler</h2><p class="muted">Yüzde, seçtiklerinizin firmanın resmi sayfasındaki bilgilerle örtüşme oranıdır; kalite puanı değildir.</p>
     ${karsi ? `<p><a class="btn btn-primary" href="${karsi}">Karşılaştır</a></p>` : ''}
     <div class="results">${r.map((x, i) => `<article class="card result">
-      <div class="result-head"><div><small>${i + 1}. öneri · ${x.urun.firma}</small><h3><a href="erp/${x.urun.id}.html">${x.urun.ad}</a></h3></div><div class="pct"><b>%${x.yuzde}</b><small>eşleşme</small></div></div>
+      <div class="result-head"><div><small>${i + 1}. öneri · ${x.urun.uretici}</small><h3><a href="${x.urun.sayfa}">${x.urun.ad}</a></h3></div><div class="pct"><b>%${x.yuzde}</b><small>eşleşme</small></div></div>
       ${x.var.length ? `<h4>Karşıladığı ihtiyaçlar</h4><p>${ad(x.var)}</p>` : ''}
       ${x.sektor ? `<h4>Sektör</h4><p>${Skor.SEKTOR[c.sektor]} firmalarını hedefliyor.</p>` : ''}
       ${x.yok.length ? `<h4>Pakette olmayan</h4><p>${ad(x.yok)}</p>` : ''}

@@ -1,24 +1,72 @@
-// app.js — menü, ürün arama ve liste filtresi
+// app.js — menü, katalog arama/filtre/sıralama, karşılaştırmaya ekleme
 (function () {
   const t = document.querySelector('.menu-btn'), m = document.getElementById('menu');
   if (t) t.addEventListener('click', () => t.setAttribute('aria-expanded', m.classList.toggle('open')));
-  const ara = document.querySelector('[data-filter]');
-  if (!ara) return;
-  const items = [...document.querySelectorAll('[data-search]')], bos = document.getElementById('arama-bos');
-  const sek = document.querySelector('[data-sector]');
+
+  // Karşılaştırma sepeti (yalnızca bu sekmede tutulur)
+  const bar = document.getElementById('sepet');
+  if (bar) {
+    let sepet = [];
+    try { sepet = JSON.parse(sessionStorage.getItem('sepet')) || []; } catch {}
+    const yaz = () => {
+      try { sessionStorage.setItem('sepet', JSON.stringify(sepet)); } catch {}
+      document.querySelectorAll('[data-ekle]').forEach(b => {
+        const on = sepet.includes(b.dataset.ekle);
+        b.setAttribute('aria-pressed', on); b.textContent = on ? '✓ Listede' : 'Karşılaştırmaya ekle';
+      });
+      bar.hidden = !sepet.length;
+      bar.querySelector('span').textContent = `${sepet.length} ürün seçildi (en fazla 4)`;
+      const a = bar.querySelector('a');
+      a.href = bar.dataset.hedef + '?urunler=' + sepet.join(',');
+      a.hidden = sepet.length < 2;
+    };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-ekle]');
+      if (b) {
+        const id = b.dataset.ekle;
+        if (sepet.includes(id)) sepet = sepet.filter(x => x !== id);
+        else if (sepet.length < 4) sepet.push(id);
+      } else if (e.target.closest('#sepet-sil')) sepet = [];
+      else return;
+      yaz();
+    });
+    yaz();
+  }
+
+  const form = document.getElementById('filtre');
+  if (!form) return;
+  const liste = document.getElementById('liste'), items = [...liste.children];
+  const bos = document.getElementById('arama-bos'), sayi = document.getElementById('sayi');
   const norm = s => s.toLocaleLowerCase('tr');
   const q = new URLSearchParams(location.search);
-  if (q.get('q')) ara.value = q.get('q');
-  if (sek && q.get('sektor')) sek.value = q.get('sektor');
+  for (const el of form.elements) {
+    if (!el.name || !q.has(el.name)) continue;
+    if (el.type === 'checkbox') el.checked = q.getAll(el.name).includes(el.value); else el.value = q.get(el.name);
+  }
+  const karsilastir = {
+    ad: (a, b) => a.dataset.ad.localeCompare(b.dataset.ad, 'tr'),
+    uretici: (a, b) => a.dataset.uretici.localeCompare(b.dataset.uretici, 'tr') || karsilastir.ad(a, b),
+    fiyat: (a, b) => b.dataset.fiyat - a.dataset.fiyat || karsilastir.ad(a, b),
+    onerilen: (a, b) => a.dataset.sira - b.dataset.sira
+  };
   function uygula() {
+    const f = new FormData(form);
+    const ara = norm((f.get('q') || '').trim()).split(/\s+/).filter(Boolean);
+    const ozellik = f.getAll('ozellik');
     let n = 0;
     for (const el of items) {
-      const ok = norm(el.dataset.search).includes(norm(ara.value.trim())) && (!sek || !sek.value || el.dataset.sectors.split(' ').includes(sek.value));
+      const d = el.dataset, has = (alan, v) => !v || (d[alan] || '').split(' ').includes(v);
+      const ok = ara.every(k => d.search.includes(k)) && (!f.get('uretici') || d.uretici === f.get('uretici'))
+        && ['kategori', 'sektor', 'olcek', 'dagitim', 'lisans'].every(a => has(a, f.get(a)))
+        && (!f.get('deneme') || d.deneme === '1') && ozellik.every(o => has('ozellik', o));
       el.hidden = !ok; if (ok) n++;
     }
+    items.sort(karsilastir[f.get('sirala')] || karsilastir.onerilen).forEach(el => liste.appendChild(el));
+    sayi.textContent = `${n} ürün`;
     bos.hidden = n > 0;
   }
-  ara.addEventListener('input', uygula);
-  if (sek) sek.addEventListener('change', uygula);
+  [...form.elements].forEach(el => el.addEventListener('input', uygula));
+  form.addEventListener('submit', e => { e.preventDefault(); uygula(); });
+  form.addEventListener('reset', () => setTimeout(uygula));
   uygula();
 })();
