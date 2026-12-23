@@ -46,7 +46,6 @@
   const karsilastir = {
     ad: (a, b) => a.dataset.ad.localeCompare(b.dataset.ad, 'tr'),
     uretici: (a, b) => a.dataset.uretici.localeCompare(b.dataset.uretici, 'tr') || karsilastir.ad(a, b),
-    fiyat: (a, b) => b.dataset.fiyat - a.dataset.fiyat || karsilastir.ad(a, b),
     onerilen: (a, b) => a.dataset.sira - b.dataset.sira
   };
   function uygula() {

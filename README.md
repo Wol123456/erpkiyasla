@@ -8,8 +8,9 @@ Türkiye'deki ERP, muhasebe, CRM, MRP ve işletme yazılımları için bağıms�
 3. `NODE_PATH=$(npm root -g) node test/test.js`
 
 ## Veri kuralları
-- Özellik ve fiyat yalnızca üreticinin resmi sayfasından yazılır. Bilinmeyen alan eklenmez.
-- Resmi sayfası teyit edilemeyen ürün “Satış durumu belirsiz” olur; özellik ve fiyat taşımaz.
+- Özellik listesi `src/ozellik-listesi.js`; ürün eşleşmeleri `src/ozellikler.json` (resmi sayfa metninde anahtar kelime taraması). “—” sayfada belirtilmiyor demektir.
+- Fiyat yayınlanmaz.
+- Resmi sayfası teyit edilemeyen ürün “Satış durumu belirsiz” olur; özellik taşımaz.
 - Her ürün ayrı kayıttır; üretici adı ürün adından ayrı tutulur.
 - Sponsorlu yerleşim yoktur.
 

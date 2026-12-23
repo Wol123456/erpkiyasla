@@ -1,7 +1,7 @@
 // compare.js — kategoriye özel 2–4 ürün karşılaştırma
 (function () {
-  const { ETIKET, OLCEK, LISANS, DAGITIM, OLCUT } = Skor;
-  const byId = new Map(KATALOG.urunler.map(p => [p.id, p])), kat = new Map(KATALOG.kategoriler.map(k => [k.id, k]));
+  const { ETIKET, OZ, GRUP, OLCEK, LISANS, DAGITIM, OLCUT } = Skor;
+  const byId = new Map(KATALOG.urunler.filter(p => p.ozellikler).map(p => [p.id, p])), kat = new Map(KATALOG.kategoriler.map(k => [k.id, k]));
   const $ = s => document.querySelector(s);
   const q = new URLSearchParams(location.search);
   let secili = [...new Set((q.get('urunler') || '').split(',').filter(id => byId.has(id)))].slice(0, 4);
@@ -10,7 +10,8 @@
   let kategori = kat.has(q.get('kategori')) ? q.get('kategori') : ortak() || (secili.length ? byId.get(secili[0]).kategoriler[0] : 'erp');
   secili = secili.filter(id => byId.get(id).kategoriler.includes(kategori));
   const link = (u, t) => `<a href="${u}" rel="noopener" target="_blank">${t}</a>`;
-  const durum = d => d === 'var' ? '<span class="st st-k">✓ Var</span>' : '<span class="st st-y">✗ Yok</span>';
+  const isaret = on => on ? '<span class="ok" role="img" aria-label="Var">✓</span>' : '<span class="yok" role="img" aria-label="Yok veya belirtilmiyor">—</span>';
+  const grupAdi = new Map(OZ.map(o => [o[0], GRUP[o[2]]]));
 
   // Bir satır yalnızca seçili ürünlerin hepsinde bilgi varsa gösterilir
   function satirlar(ps) {
@@ -20,8 +21,11 @@
     ekle('Kullanım', p => p.dagitim && p.dagitim.map(d => DAGITIM[d]).join(', '));
     ekle('Lisans', p => p.lisansNot || (p.lisans && p.lisans.map(l => LISANS[l]).join(', ')));
     ekle('Ücretsiz deneme', p => p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme));
-    for (const k of OLCUT[kat.get(kategori).grup]) if (ps.every(p => p.ozellikler && p.ozellikler[k])) rows.push([ETIKET[k], p => durum(p.ozellikler[k])]);
-    rows.push(['Fiyat', p => p.fiyat ? `${p.fiyat}. ${link(p.fiyatKaynagi, 'Resmi fiyat sayfası')}` : p.fiyatKaynagi ? link(p.fiyatKaynagi, 'Resmi fiyat sayfası') : 'Teklif alın']);
+    let son = '';
+    for (const k of OLCUT[kat.get(kategori).grup]) {
+      if (grupAdi.get(k) !== son) rows.push([son = grupAdi.get(k), null]);
+      rows.push([ETIKET[k], p => isaret(p.ozellikler[k] === 'var')]);
+    }
     rows.push(['Resmi sayfa', p => p.url ? link(p.url, 'Sayfayı aç') : '—']);
     return rows;
   }
@@ -35,12 +39,19 @@
     $('#sonuc').hidden = !ok; $('#bos').hidden = ok;
     if (!ok) return;
     const ps = secili.map(id => byId.get(id)), sadece = $('#fark').checked;
-    const govde = satirlar(ps).map(([ad, al]) => {
+    const olcut = OLCUT[kat.get(kategori).grup];
+    const rows = satirlar(ps).map(([ad, al]) => {
+      if (!al) return `<tr class="grup"><th colspan="${ps.length + 1}" scope="colgroup">${ad}</th></tr>`;
       const html = ps.map(al), farkli = new Set(html.map(h => h.replace(/<a .*?<\/a>/g, ''))).size > 1;
       if (sadece && !farkli) return '';
       return `<tr class="${farkli ? 'diff' : ''}"><th scope="row">${ad}</th>${html.map(h => `<td>${h}</td>`).join('')}</tr>`;
-    }).join('');
-    $('#tablo').innerHTML = `<thead><tr><th scope="col">Ölçüt</th>${ps.map(p => `<th scope="col"><a href="${p.sayfa}">${p.ad}</a></th>`).join('')}</tr></thead><tbody>${govde}</tbody>`;
+    });
+    // Fark görünümünde altı boş kalan grup başlıklarını at
+    const govde = rows.filter((r, i) => !r.startsWith('<tr class="grup"') || (rows.slice(i + 1).find(x => x) || '<tr class="grup"').indexOf('<tr class="grup"') !== 0).join('');
+    $('#tablo').innerHTML = `<thead><tr><th scope="col">${olcut.length} özellik</th>${ps.map(p => {
+      const n = olcut.filter(k => p.ozellikler[k] === 'var').length;
+      return `<th scope="col"><a href="${p.sayfa}">${p.ad}</a><span class="skor"><i style="width:${Math.round(100 * n / olcut.length)}%"></i></span><small>${n} / ${olcut.length} belirtilmiş</small></th>`;
+    }).join('')}</tr></thead><tbody>${govde}</tbody>`;
   }
 
   document.addEventListener('click', e => {

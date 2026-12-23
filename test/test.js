@@ -14,8 +14,9 @@ for (const p of ALL) {
   if (p.durum === 'Satış durumu belirsiz') assert(!p.ozellikler && !p.fiyat, p.id + ': teyitsiz üründe iddia');
   if (p.ozellikler) assert(p.kaynaklar && p.sonDogrulama && p.url, p.id + ': kaynak eksik');
   for (const [k, d] of Object.entries(p.ozellikler || {})) assert(S.ETIKET[k] && ['var', 'yok'].includes(d), p.id + ': ' + k);
-  if (p.fiyat) assert(p.fiyatKaynagi, p.id + ': fiyat kaynağı');
+  assert(!p.fiyat && !p.fiyatKaynagi, p.id + ': fiyat yayında olmamalı');
 }
+for (const [g, l] of Object.entries(S.OLCUT)) assert(l.length >= 30 && new Set(l).size === l.length, g + ': en az 30 özellik ' + l.length);
 for (const k of KATEGORI) assert(ALL.some(p => p.kategoriler.includes(k.id)), k.id + ': boş kategori');
 const c = { sektor: 'uretim', moduller: ['muhasebe', 'crm', 'uretim'] };
 const r = S.oner(ALL, c);
@@ -64,7 +65,8 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     await p.goto(base + 'karsilastir.html?kategori=erp&urunler=mikro-jump,canias,nebim-v3,<x>');
     assert.strictEqual(await p.locator('#tablo thead th').count(), 4);
     const satir = await p.locator('#tablo tbody tr').count();
-    assert(satir >= 8, 'satır ' + satir);
+    assert(satir >= 40, 'satır ' + satir);
+    assert(await p.locator('#tablo .ok').count() && await p.locator('#tablo .yok').count());
     await p.check('#fark');
     assert(await p.locator('#tablo tbody tr').count() < satir);
     await p.click('[data-id="abas"]'); await p.click('[data-id="liox"]');
@@ -73,7 +75,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     assert(await p.isHidden('[data-id="abas"]'));
     await p.goto(base + 'karsilastir.html?urunler=pipedrive,hubspot-crm');
     const crm = await p.textContent('#tablo');
-    assert(crm.includes('Satış fırsatı takibi') && !crm.includes('Muhasebe'), 'CRM ölçütleri');
+    assert(crm.includes('Satış fırsatı takibi') && !crm.includes('Ürün ağacı'), 'CRM ölçütleri');
     assert(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'karşılaştırma taşması');
     await p.goto(base + 'kesif.html');
     await p.selectOption('[name=sektor]', 'uretim');
@@ -81,7 +83,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     await p.click('#kesif button');
     assert.strictEqual(await p.locator('.result').count(), 3);
     await p.goto(base + 'index.html');
-    if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="fiyatlar.html"]')); }
+    if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="metodoloji.html"]')); }
     await p.fill('.searchbox [name=q]', 'logo'); await p.click('.searchbox button');
     await p.waitForURL(/katalog\.html\?q=logo/);
     const logo = ALL.filter(x => x.uretici === 'Logo Yazılım').length;
