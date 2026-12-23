@@ -2,191 +2,48 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ERPKıyasla - Türkiye'nin ERP Karşılaştırma Rehberi</title>
-<meta name="description" content="SAP, Logo Tiger, Wolvox, DİA ve daha fazlasını yan yana karşılaştırın. İşletmenize en uygun ERP yazılımını bulun.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ERPKıyasla | Türkiye'nin bağımsız ERP karşılaştırma rehberi</title>
+<meta name="description" content="Türkiye'deki ERP yazılımlarını arayın, işletmenize uygun olanları bulun, yan yana karşılaştırın ve fiyat bilgisine resmi kaynaktan ulaşın.">
+<link rel="canonical" href="https://erpkiyasla.com/">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="ERPKıyasla">
+<meta property="og:title" content="ERPKıyasla | Türkiye'nin bağımsız ERP karşılaştırma rehberi"><meta property="og:description" content="Türkiye'deki ERP yazılımlarını arayın, işletmenize uygun olanları bulun, yan yana karşılaştırın ve fiyat bilgisine resmi kaynaktan ulaşın."><meta property="og:url" content="https://erpkiyasla.com/"><meta property="og:image" content="https://erpkiyasla.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ERPKıyasla","url":"https://erpkiyasla.com/","inLanguage":"tr"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ERPKıyasla","url":"https://erpkiyasla.com/","logo":"https://erpkiyasla.com/assets/og.png"}</script>
 </head>
 <body>
-
-<!-- NAV -->
-<nav class="nav">
-  <div class="logo">ERP<span>Kıyasla</span></div>
-  <ul class="nav-links">
-    <li><a href="karsilastir.html">Karşılaştır</a></li>
-    <li><a href="fiyatlar.html">Fiyatlar</a></li>
-    <li><a href="blog.html">Blog</a></li>
-    <li><a href="yorumlar.html">Yorumlar</a></li>
-  </ul>
-  <a href="karsilastir.html" class="nav-cta">Karşılaştırmaya Başla</a>
-</nav>
-
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-content">
-    <div class="hero-badge">🇹🇷 Türkiye'nin ERP Rehberi</div>
-    <h1>Doğru <em>ERP Yazılımını</em><br>Bulmak Artık Kolay</h1>
-    <p>Logo Tiger, AKINSOFT Wolvox, DİA, caniasERP ve daha fazlasını yan yana karşılaştırın. Sektörünüze, bütçenize ve iş modelinize en uygun ERP'yi keşfedin.</p>
-    <div class="hero-btns">
-      <a href="karsilastir.html" class="btn-primary">Karşılaştırmaya Başla</a>
-      <a href="#erpler" class="btn-secondary">ERP'leri İncele →</a>
-    </div>
-  </div>
-  <div class="hero-visual">
-    <div class="compare-card">
-      <div class="compare-card-header">
-        <div class="erp-logo-chip"><div class="erp-dot" style="background:#0F9B8E"></div>Logo Tiger 3</div>
-        <span class="score-badge score-high">8.7 / 10</span>
-      </div>
-      <div class="compare-bar-row"><span class="bar-label">Kullanım kolaylığı</span><div class="bar-track"><div class="bar-fill bar-tq" style="width:78%"></div></div></div>
-      <div class="compare-bar-row"><span class="bar-label">Fiyat/performans</span><div class="bar-track"><div class="bar-fill bar-tq" style="width:65%"></div></div></div>
-      <div class="compare-bar-row"><span class="bar-label">Entegrasyon</span><div class="bar-track"><div class="bar-fill bar-tq" style="width:93%"></div></div></div>
-    </div>
-    <div class="compare-card">
-      <div class="compare-card-header">
-        <div class="erp-logo-chip"><div class="erp-dot" style="background:#1A4080"></div>DİA Bulut ERP</div>
-        <span class="score-badge score-mid">8.2 / 10</span>
-      </div>
-      <div class="compare-bar-row"><span class="bar-label">Kullanım kolaylığı</span><div class="bar-track"><div class="bar-fill bar-nv" style="width:88%"></div></div></div>
-      <div class="compare-bar-row"><span class="bar-label">Fiyat/performans</span><div class="bar-track"><div class="bar-fill bar-nv" style="width:80%"></div></div></div>
-      <div class="compare-bar-row"><span class="bar-label">Entegrasyon</span><div class="bar-track"><div class="bar-fill bar-nv" style="width:82%"></div></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- STATS -->
-<div class="stats">
-  <div class="stat-item"><div class="stat-num">20<span>+</span></div><div class="stat-label">Karşılaştırılan ERP</div></div>
-  <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">Yerli Yazılım Firması</div></div>
-  <div class="stat-item"><div class="stat-num">100<span>%</span></div><div class="stat-label">Tarafsız İçerik</div></div>
-</div>
-
-<!-- ERP LİSTESİ -->
-<section class="section" id="erpler">
-  <div class="section-header">
-    <div>
-      <div class="section-title">Öne Çıkan ERP Yazılımları</div>
-      <div class="section-sub">Editör seçimi — tarafsız değerlendirmeler</div>
-    </div>
-    <a href="karsilastir.html" class="see-all">Tümünü Karşılaştır →</a>
-  </div>
-  <div class="erp-grid">
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#0D2B5E">LT</div>
-        <div class="erp-rating"><span class="star">★</span> 8.7</div>
-      </div>
-      <div class="erp-name">Logo Tiger 3</div>
-      <div class="erp-desc">Orta ve büyük ölçekli işletmeler için kapsamlı yerli ERP.</div>
-      <div class="erp-tags"><span class="tag">Orta-Büyük</span><span class="tag tq">Hibrit</span><span class="tag">Üretim</span></div>
-    </div>
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#0F9B8E">DİA</div>
-        <div class="erp-rating"><span class="star">★</span> 8.2</div>
-      </div>
-      <div class="erp-name">DİA Bulut ERP</div>
-      <div class="erp-desc">Türkiye'nin en gelişmiş bulut tabanlı ERP çözümü.</div>
-      <div class="erp-tags"><span class="tag tq">Bulut</span><span class="tag">KOBİ</span><span class="tag">Restoran</span></div>
-    </div>
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#C0392B">CA</div>
-        <div class="erp-rating"><span class="star">★</span> 8.5</div>
-      </div>
-      <div class="erp-name">caniasERP</div>
-      <div class="erp-desc">Açık kaynak TROIA platformu ile gelişmiş sanayi ERP'si.</div>
-      <div class="erp-tags"><span class="tag">Büyük Ölçek</span><span class="tag tq">Açık Kaynak</span><span class="tag">Üretim</span></div>
-    </div>
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#E67E22">WC</div>
-        <div class="erp-rating"><span class="star">★</span> 8.4</div>
-      </div>
-      <div class="erp-name">Workcube</div>
-      <div class="erp-desc">ERP + CRM + HR tek platformda, tam bulut çözüm.</div>
-      <div class="erp-tags"><span class="tag tq">Bulut</span><span class="tag">CRM</span><span class="tag">Üretim</span></div>
-    </div>
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#2D6A8F">NV</div>
-        <div class="erp-rating"><span class="star">★</span> 8.3</div>
-      </div>
-      <div class="erp-name">Nebim V3</div>
-      <div class="erp-desc">Perakende ve mağazacılıkta Türkiye'nin lider ERP'si.</div>
-      <div class="erp-tags"><span class="tag">Perakende</span><span class="tag tq">Çok Kanal</span><span class="tag">Mağaza</span></div>
-    </div>
-    <div class="erp-item">
-      <div class="erp-item-top">
-        <div class="erp-icon" style="background:#0F6E56">WV</div>
-        <div class="erp-rating"><span class="star">★</span> 7.9</div>
-      </div>
-      <div class="erp-name">Wolvox ERP</div>
-      <div class="erp-desc">KOBİ ve perakende odaklı uygun fiyatlı yerli çözüm.</div>
-      <div class="erp-tags"><span class="tag tq">KOBİ</span><span class="tag">Barkod</span><span class="tag">POS</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- BLOG -->
-<section class="section section-alt">
-  <div class="section-header">
-    <div>
-      <div class="section-title">ERP Rehber & Blog</div>
-      <div class="section-sub">Uzman görüşleri, karşılaştırma rehberleri ve sektör haberleri</div>
-    </div>
-    <a href="#" class="see-all">Tüm Yazılar →</a>
-  </div>
-  <div class="blog-grid">
-    <div class="blog-card">
-      <div class="blog-img" style="background:#EEF3FB">📊</div>
-      <div class="blog-body">
-        <div class="blog-cat">Rehber</div>
-        <div class="blog-title">2025'te KOBİ'ler İçin En İyi ERP Yazılımları</div>
-        <div class="blog-meta">8 dk okuma · Haziran 2025</div>
-      </div>
-    </div>
-    <div class="blog-card">
-      <div class="blog-img" style="background:#E0F5F3">☁️</div>
-      <div class="blog-body">
-        <div class="blog-cat">Bulut ERP</div>
-        <div class="blog-title">Bulut ERP mi, On-Premise mi? Hangisi Size Uygun?</div>
-        <div class="blog-meta">5 dk okuma · Mayıs 2025</div>
-      </div>
-    </div>
-    <div class="blog-card">
-      <div class="blog-img" style="background:#FFF8E7">💡</div>
-      <div class="blog-body">
-        <div class="blog-cat">İpuçları</div>
-        <div class="blog-title">ERP Seçiminde Yapılan 7 Kritik Hata</div>
-        <div class="blog-meta">4 dk okuma · Mayıs 2025</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="cta-strip">
-  <h2>Hangi ERP <em>Size Uygun?</em></h2>
-  <p>Bültenimize katılın, haftalık ERP haberleri ve karşılaştırma rehberleri e-postanıza gelsin.</p>
-  <div class="cta-input-row">
-    <input class="cta-input" type="email" placeholder="E-posta adresiniz...">
-    <button class="cta-btn">Abone Ol</button>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer class="footer">
-  <div class="footer-logo">ERP<span>Kıyasla</span></div>
-  <ul class="footer-links">
-    <li><a href="#">Gizlilik</a></li>
-    <li><a href="#">Kullanım Şartları</a></li>
-    <li><a href="#">İletişim</a></li>
-  </ul>
-  <div class="footer-copy">© 2025 erpkiyasla.com</div>
-</footer>
-
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header class="nav"><div class="wrap"><a class="logo" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h16"/><path d="m16 9 4 3-4 3"/></svg><span>ERP<span>Kıyasla</span></span></a>
+<button class="menu-btn" aria-label="Menü" aria-expanded="false" aria-controls="menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="menu" aria-label="Ana menü"><a href="erp/index.html">ERP'ler</a><a href="karsilastir.html">Karşılaştır</a><a href="fiyatlar.html">Fiyatlar</a><a href="blog.html">Rehberler</a><a href="metodoloji.html">Metodoloji</a><a class="btn-primary" href="kesif.html">ERP Bul</a></nav></div></header>
+<main id="icerik">
+<div class="hero"><div class="wrap"><p class="eyebrow">Bağımsız ERP keşif platformu</p><h1>ERP kararınızı <em>kanıta dayalı</em> verin</h1>
+<p>19 ERP ürününü tek yerde inceleyin. Neyi doğruladığımızı ve neyi bilmediğimizi açıkça gösteriyoruz.</p>
+<div class="actions"><a class="btn btn-primary" href="kesif.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>ERP bul</a><a class="btn btn-light" href="karsilastir.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M3 8h5M16 16h5"/></svg>ERP karşılaştır</a><a class="btn btn-light" href="fiyatlar.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4z"/><circle cx="12" cy="12.5" r="2.5"/></svg>Fiyatları incele</a></div></div></div>
+<div class="wrap"><form class="search" action="erp/index.html" role="search"><input name="q" type="search" aria-label="ERP ara" placeholder="ERP veya firma adı arayın: Logo, DİA, Workcube…"><button class="btn btn-primary">Ara</button></form></div>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Akıllı keşif</p><h2>Sektörünüzle başlayın</h2><p>Ayrıntılı formda modül, şube, kullanıcı ve bütçe de sorulur.</p></div></div>
+<form class="card form-grid" action="kesif.html"><label class="field">Sektör <select name="sektor"><option value="">Seçin</option><option value="uretim">Üretim</option><option value="ticaret">Toptan / Ticaret</option><option value="perakende">Perakende</option><option value="e-ticaret">E-ticaret</option><option value="restoran-otel">Restoran / Otel</option><option value="hizmet">Hizmet</option><option value="savunma-havacilik">Savunma / Havacılık</option></select></label><div class="actions"><button class="btn btn-primary">Ayrıntılı keşfe geç</button></div></form></div></section>
+<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">Popüler ERP'ler</p><h2>Öne çıkan yazılımlar</h2><p>Popülerlik verisi toplamıyoruz; burada resmi kaynaklı bilgisi en fazla olan ürünler listelenir. Sponsorlu yerleşim yoktur.</p></div><a href="erp/index.html">Tümünü gör →</a></div><div class="grid"><a class="card" href="erp/nebim-v3.html" data-search="Nebim V3 ERP Nebim" data-sectors="perakende"><span class="mark">NV3</span><h3>Nebim V3 ERP</h3><p>Nebim · On-premise / Web</p><div class="tags"><span class="tag">Perakende</span><span class="tag">12 kaynaklı bilgi</span></div></a><a class="card" href="erp/canias.html" data-search="caniasERP IAS (caniasERP)" data-sectors="uretim savunma-havacilik"><span class="mark">CA</span><h3>caniasERP</h3><p>IAS (caniasERP) · On-premise / Bulut / Hibrit</p><div class="tags"><span class="tag">Üretim</span><span class="tag">Savunma / Havacılık</span><span class="tag">11 kaynaklı bilgi</span></div></a><a class="card" href="erp/liox.html" data-search="ERP LioX Uyumsoft" data-sectors=""><span class="mark">LX</span><h3>ERP LioX</h3><p>Uyumsoft · Bulut (SaaS)</p><div class="tags"><span class="tag">9 kaynaklı bilgi</span></div></a><a class="card" href="erp/logo-tiger.html" data-search="Logo Edge T-Series Logo Yazılım" data-sectors="uretim ticaret"><span class="mark">ET</span><h3>Logo Edge T-Series</h3><p>Logo Yazılım · On-premise / Hibrit</p><div class="tags"><span class="tag">Üretim</span><span class="tag">Toptan / Ticaret</span><span class="tag">8 kaynaklı bilgi</span></div></a><a class="card" href="erp/logo-netsis.html" data-search="Logo Edge N-Series Logo Yazılım" data-sectors=""><span class="mark">EN</span><h3>Logo Edge N-Series</h3><p>Logo Yazılım · On-premise / Web</p><div class="tags"><span class="tag">7 kaynaklı bilgi</span></div></a><a class="card" href="erp/logo-jplatform.html" data-search="Logo j-Platform Logo Yazılım" data-sectors=""><span class="mark">JP</span><h3>Logo j-Platform</h3><p>Logo Yazılım · Web Tabanlı</p><div class="tags"><span class="tag">7 kaynaklı bilgi</span></div></a><a class="card" href="erp/abas.html" data-search="abas ERP Abas ERP Türkiye" data-sectors="uretim"><span class="mark">AB</span><h3>abas ERP</h3><p>Abas ERP Türkiye · On-premise / Bulut</p><div class="tags"><span class="tag">Üretim</span><span class="tag">6 kaynaklı bilgi</span></div></a><a class="card" href="erp/mikro-jump.html" data-search="Mikro Jump Mikro Yazılım" data-sectors=""><span class="mark">MJump</span><h3>Mikro Jump</h3><p>Mikro Yazılım · On-premise / Bulut</p><div class="tags"><span class="tag">6 kaynaklı bilgi</span></div></a></div></div></section>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Karşılaştırma</p><h2>2–4 ERP'yi yan yana koyun</h2><p>17 kriter, farkları vurgulama, paylaşılabilir bağlantı ve yazdırılabilir rapor.</p></div></div>
+<div class="grid"><a class="card" href="karsilastir.html?urunler=logo-tiger,logo-netsis"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M3 8h5M16 16h5"/></svg><h3>Logo Edge T-Series · N-Series</h3><p>Karşılaştırmayı aç →</p></a><a class="card" href="karsilastir.html?urunler=canias,nebim-v3,liox"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M3 8h5M16 16h5"/></svg><h3>caniasERP · Nebim V3 · LioX</h3><p>Karşılaştırmayı aç →</p></a><a class="card" href="karsilastir.html?urunler=mikro-jump,logo-tiger"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M3 8h5M16 16h5"/></svg><h3>Mikro Jump · Logo Edge T</h3><p>Karşılaştırmayı aç →</p></a></div></div></section>
+<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">Sektörel keşif</p><h2>Sektörünüze göre bakın</h2></div></div><div class="grid"><a class="card" href="erp/index.html?sektor=uretim"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V4h5v17z"/></svg><h3>Üretim</h3><p>6 ürün</p></a><a class="card" href="erp/index.html?sektor=ticaret"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-2 13H5zM8 7a4 4 0 0 1 8 0"/></svg><h3>Toptan / Ticaret</h3><p>2 ürün</p></a><a class="card" href="erp/index.html?sektor=perakende"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5zM5 9v11h14V9M10 20v-6h4v6"/></svg><h3>Perakende</h3><p>3 ürün</p></a><a class="card" href="erp/index.html?sektor=e-ticaret"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/></svg><h3>E-ticaret</h3><p>1 ürün</p></a><a class="card" href="erp/index.html?sektor=restoran-otel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v8a3 3 0 0 0 3 3v7M9 3v7M18 21V3c-3 2-4 5-4 9h4"/></svg><h3>Restoran / Otel</h3><p>1 ürün</p></a><a class="card" href="erp/index.html?sektor=hizmet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4h6v4M4 13h16"/></svg><h3>Hizmet</h3><p>1 ürün</p></a><a class="card" href="erp/index.html?sektor=savunma-havacilik"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/></svg><h3>Savunma / Havacılık</h3><p>1 ürün</p></a></div></div></section>
+<section><div class="wrap grid two"><div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v11H4z"/><circle cx="12" cy="12.5" r="2.5"/></svg><h2>Fiyat rehberi</h2><p>Teyit edemediğimiz hiçbir fiyatı yazmıyoruz. Lisans modeli ve resmi fiyat bağlantılarına bakın.</p><p><a class="btn btn-ghost" href="fiyatlar.html">ERP fiyatlarını incele</a></p></div>
+<div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zm-3 9 2 2 4-4"/></svg><h2>Değerlendirme metodolojisi</h2><p>Modül %55, sektör %15, ölçek %15, kurulum %10, şube %5. Doğrulanmamış bilgi daha az, bilinmeyen bilgi sıfır puan alır.</p><p><a class="btn btn-ghost" href="metodoloji.html">Nasıl puanlıyoruz?</a></p></div></div></section>
+<section class="alt"><div class="wrap"><div class="head"><div><p class="eyebrow">Uzman rehberleri</p><h2>Satın almadan önce okuyun</h2></div><a href="blog.html">Tüm rehberler →</a></div><div class="grid"><a class="card" href="blog.html#art1"><p class="eyebrow">Rehber</p><h3>KOBİ'ler İçin ERP Seçim Rehberi</h3><p>KOBİ'ler ERP seçerken nelere bakmalı, hangi ürünler değerlendirilebilir?</p></a><a class="card" href="blog.html#art2"><p class="eyebrow">Bulut ERP</p><h3>Bulut ERP mi, On-Premise mi? Hangisi Size Uygun?</h3><p>İki kurulum modelinin güçlü ve zayıf yönleri.</p></a><a class="card" href="blog.html#art3"><p class="eyebrow">İpuçları</p><h3>ERP Seçiminde Yapılan 7 Kritik Hata</h3><p>ERP projelerini zora sokan stratejik hatalar ve önlemleri.</p></a></div></div></section>
+<section><div class="wrap"><div class="head"><div><p class="eyebrow">Güven</p><h2>Neden güvenebilirsiniz?</h2></div></div><div class="grid"><div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zm-3 9 2 2 4-4"/></svg><h3>Uydurma puan ve yorum yok</h3><p>Kaynağı olmayan puan, yorum veya istatistik yayınlamıyoruz.</p></div><div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><h3>Her bilginin durumu görünür</h3><p>Kaynaklı, doğrulanmadı veya bilinmiyor.</p></div><div class="card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16M3 8h5M16 16h5"/></svg><h3>Sıralama satın alınamaz</h3><p>Sponsorlu içerik olursa açıkça etiketlenir; puanı etkilemez.</p></div></div></div></section>
+</main>
+<footer class="footer"><div class="wrap"><div class="cols">
+<div><a class="logo" href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h16"/><path d="m16 9 4 3-4 3"/></svg><span>ERP<span>Kıyasla</span></span></a><p>Türkiye'deki işletmeler için bağımsız ERP keşif ve karşılaştırma rehberi.</p></div>
+<div><h2>Araçlar</h2><a href="kesif.html">ERP Bul</a><a href="karsilastir.html">ERP Karşılaştır</a><a href="fiyatlar.html">Fiyat Rehberi</a></div>
+<div><h2>Keşfet</h2><a href="erp/index.html">Tüm ERP'ler</a><a href="blog.html">Uzman Rehberleri</a><a href="yorumlar.html">Kullanıcı Yorumları</a></div>
+<div><h2>Güven</h2><a href="metodoloji.html">Metodoloji</a><a href="gizlilik.html">Gizlilik</a><a href="kullanim-sartlari.html">Kullanım Şartları</a><a href="https://github.com/Wol123456/erpkiyasla/issues" rel="noopener">Hata / düzeltme bildir</a></div>
+</div><p class="legal">© 2026 erpkiyasla.com · Ürün adları ve markalar sahiplerine aittir. Bilgiler satın alma öncesinde firmadan teyit edilmelidir.</p></div></footer>
+<script src="app.js" defer></script>
 </body>
 </html>
