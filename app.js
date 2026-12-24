@@ -3,6 +3,17 @@
   const t = document.querySelector('.menu-btn'), m = document.getElementById('menu');
   if (t) t.addEventListener('click', () => t.setAttribute('aria-expanded', m.classList.toggle('open')));
 
+  // Çözümler açılır menüsü: fareyle üzerine gelince CSS açar; dokunma ve klavye için tıklama
+  const drop = document.querySelector('.drop');
+  if (drop) {
+    const btn = drop.querySelector('.drop-btn');
+    const ac = on => { drop.classList.toggle('open', on); btn.setAttribute('aria-expanded', on); };
+    btn.addEventListener('click', () => ac(!drop.classList.contains('open')));
+    drop.addEventListener('click', e => { if (e.target.closest('.drop-menu a')) ac(false); });
+    document.addEventListener('click', e => { if (!drop.contains(e.target)) ac(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && drop.classList.contains('open')) { ac(false); btn.focus(); } });
+  }
+
   // Karşılaştırma sepeti (yalnızca bu sekmede tutulur)
   const bar = document.getElementById('sepet');
   if (bar) {
