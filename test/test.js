@@ -35,7 +35,7 @@ let links = 0;
 for (const f of pages) {
   const h = fs.readFileSync(path.join(root, f), 'utf8');
   for (const [, u] of h.matchAll(/(?:href|src|action)="([^"]*)"/g)) {
-    if (/^(https?:|data:)/.test(u)) continue;
+    if (/^(https?:|data:)/.test(u) || u === require('../src/form.js').url) continue;
     const [target, hash] = u.split(/[?#]/)[0] === '' ? [f, u.split('#')[1]] : [path.posix.join(u.startsWith('/') ? '' : path.posix.dirname(f), u.split(/[?#]/)[0]), u.split('#')[1]];
     const file = path.join(root, target);
     assert(fs.existsSync(file), `${f} -> ${u}`);
@@ -44,6 +44,7 @@ for (const f of pages) {
   }
   assert(/<title>.+<\/title>/.test(h) && /name="description"/.test(h) && (h.match(/<h1/g) || []).length === 1, f + ': başlık yapısı');
 }
+for (const f of pages) assert(!/<a\b[^>]*href="(https?:)?\/\//i.test(fs.readFileSync(path.join(root, f), 'utf8')), f + ': site dışına bağlantı');
 for (const f of pages) assert(!/doğrulanmadı|doğrulanamadı|bilinmiyor/i.test(fs.readFileSync(path.join(root, f), 'utf8').replace(/Satış durumu doğrulanamadı/g, '')), f + ': belirsiz alan');
 console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
 
@@ -51,6 +52,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
   const { chromium } = require('playwright');
   const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png' };
   const srv = http.createServer((q, s) => {
+    if (q.method === 'POST') { q.resume(); s.writeHead(200, { 'content-type': 'application/json' }); return s.end('{"success":true}'); }
     let f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
     if (f.endsWith('/')) f += 'index.html';
     fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': types[f.split('.').pop()] || 'text/plain' }); s.end(e ? '' : d); });
@@ -107,9 +109,17 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     assert.strictEqual(await gorunen(), ALL.filter(x => x.kategoriler.includes('crm')).length, 'kategori filtresi');
     await p.check('[name=deneme]');
     assert.strictEqual(await gorunen(), ALL.filter(x => x.kategoriler.includes('crm') && x.deneme).length, 'deneme filtresi');
-    await p.selectOption('[name=sirala]', 'ad');
+    await p.check('[name=sirala][value=ad]', { force: true });
     const adlar = await p.locator('#liste > article:visible h3').allTextContents();
     assert.deepStrictEqual(adlar, [...adlar].sort((a, b) => a.localeCompare(b, 'tr')), 'sıralama');
+    if (require('../src/form.js').url) {
+      await p.goto(base + 'teklif.html?urun=canias');
+      assert.strictEqual(await p.inputValue('[name=urun]'), 'caniasERP');
+      await p.fill('[name=ad]', 'Deneme'); await p.fill('[name=telefon]', '5550000000'); await p.fill('[name=email]', 'deneme@example.com');
+      await p.check('[name=onay]'); await p.click('#teklif button');
+      await p.waitForFunction(() => document.getElementById('teklif-durum').textContent.includes('alındı'));
+      await p.goto(base + 'katalog.html?kategori=crm&deneme=1');
+    }
     await p.click('#liste > article:visible [data-ekle] >> nth=0'); await p.click('#liste > article:visible [data-ekle] >> nth=1');
     await p.click('#sepet a');
     assert.strictEqual(await p.locator('#tablo thead th').count(), 3, 'sepetten karşılaştırma');

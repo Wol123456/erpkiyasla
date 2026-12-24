@@ -23,6 +23,7 @@
       ${x.sektor ? `<h4>Sektör</h4><p>${Skor.SEKTOR[c.sektor]} firmalarını hedefliyor.</p>` : ''}
       ${x.yok.length ? `<h4>Pakette olmayan</h4><p>${ad(x.yok)}</p>` : ''}
       ${x.sor.length ? `<h4>Teklif görüşmesinde sorun</h4><p>${ad(x.sor)}</p>` : ''}
+      ${out.dataset.teklif ? `<p><a class="btn btn-primary btn-sm" href="${out.dataset.teklif}?urun=${x.urun.id}">Detay iste</a></p>` : ''}
       <details><summary>Nasıl hesaplandı?</summary><table class="mini">${x.kalem.map(k => `<tr><td>${k.ad}</td><td>${Math.round(k.alinan)} / ${k.agirlik}</td></tr>`).join('')}</table></details>
     </article>`).join('')}</div>`;
     out.scrollIntoView({ behavior: 'smooth' });

@@ -9,7 +9,6 @@
   const ortak = () => secili.length ? [...kat.keys()].find(k => secili.every(id => byId.get(id).kategoriler.includes(k))) : null;
   let kategori = kat.has(q.get('kategori')) ? q.get('kategori') : ortak() || (secili.length ? byId.get(secili[0]).kategoriler[0] : 'erp');
   secili = secili.filter(id => byId.get(id).kategoriler.includes(kategori));
-  const link = (u, t) => `<a href="${u}" rel="noopener" target="_blank">${t}</a>`;
   const isaret = on => on ? '<span class="ok" role="img" aria-label="Var">✓</span>' : '<span class="yok" role="img" aria-label="Yok veya belirtilmiyor">—</span>';
   const grupAdi = new Map(OZ.map(o => [o[0], GRUP[o[2]]]));
 
@@ -26,7 +25,8 @@
       if (grupAdi.get(k) !== son) rows.push([son = grupAdi.get(k), null]);
       rows.push([ETIKET[k], p => isaret(p.ozellikler[k] === 'var')]);
     }
-    rows.push(['Resmi sayfa', p => p.url ? link(p.url, 'Sayfayı aç') : '—']);
+    const form = $('#tablo').dataset.teklif;
+    rows.push(['Ayrıntı', p => `<a href="${p.sayfa}">Ürün detayı</a>${form ? ` · <a href="${form}?urun=${p.id}">Detay iste</a>` : ''}`]);
     return rows;
   }
 
