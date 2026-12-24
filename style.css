@@ -222,3 +222,4 @@ h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.05}
 @media(hover:hover){.drop:hover .drop-menu{display:block}}
 .catalog{scroll-margin-top:92px}
 @media(max-width:860px){.drop-btn{width:100%;text-align:left}.drop-menu{position:static;box-shadow:none;max-height:45vh;min-width:0}.drop:focus-within:not(.open) .drop-menu{display:none}#menu{max-height:calc(100vh - 100px);overflow:auto}}
+.drop-menu a{padding-left:24px!important}.drop-menu::before{content:"Çözümler";display:block;padding:8px 13px 6px;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4ef0cf}

@@ -31,6 +31,8 @@ const I = {
 const icon = n => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const NAV = [['katalog.html', 'Katalog'], ['karsilastir.html', 'Karşılaştır'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
 
+// Dosya içeriği değişince adres de değişir; tarayıcı eski stil/betik kopyasını kullanamaz
+const surum = f => f + '?v=' + require('crypto').createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
 function page(file, { title, desc, body, ld = [], scripts = [], noindex, yonlendir }) {
   const up = file.includes('/') ? '../' : '';
   const base = file === '404.html' ? '/' : up;
@@ -57,7 +59,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${base}assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}style.css">
+<link rel="stylesheet" href="${base}${surum('style.css')}">
 ${[...crumb, ...ld].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
@@ -74,7 +76,7 @@ ${body}
 <div><h2>Diğer kategoriler</h2>${KATEGORI.slice(7).map(k => `<a href="${base}${k.slug}/index.html">${k.ad}</a>`).join('')}<a href="${base}bulut-erp/index.html">Bulut ERP</a></div>
 <div><h2>Araçlar ve güven</h2><a href="${base}katalog.html">Yazılım kataloğu</a><a href="${base}karsilastir.html">Karşılaştır</a><a href="${base}kesif.html">ERP Bul</a><a href="${base}erp/index.html">Tüm ERP'ler</a><a href="${base}metodoloji.html">Metodoloji</a><a href="${base}yorumlar.html">Kullanıcı yorumları</a><a href="${base}gizlilik.html">Gizlilik</a><a href="${base}kullanim-sartlari.html">Kullanım şartları</a><a href="${REPO_ISSUES}" rel="noopener">Hata bildir</a></div>
 </div><p class="legal">© 2026 erpkiyasla.com · Ürün adları ve markalar sahiplerine aittir. Bilgiler satın alma öncesinde firmadan teyit edilmelidir.</p></div></footer>
-${[...scripts, 'app.js'].map(s => `<script src="${base}${s}" defer></script>`).join('\n')}
+${[...scripts, 'app.js'].map(s => `<script src="${base}${surum(s)}" defer></script>`).join('\n')}
 </body>
 </html>
 `;
@@ -135,6 +137,8 @@ const yazilar = [
   ['art3', 'İpuçları', 'ERP Seçiminde Yapılan 7 Kritik Hata', 'ERP projelerini zora sokan stratejik hatalar ve önlemleri.', '2025-05-01']
 ];
 const yaziKart = () => yazilar.map(([id, kat, b, o]) => `<a class="card vs reveal" href="blog.html#${id}"><p class="eyebrow">${kat}</p><h3>${b}</h3><p class="muted">${o}</p></a>`).join('');
+
+fs.writeFileSync(path.join(root, 'katalog.js'), `// Üretilen dosya (node src/build.js). Kaynak: src/urunler.js, src/kanit.json ve erp-data.js\nconst KATALOG = ${JSON.stringify({ kategoriler: KATEGORI, ozellikler: S.OZ, urunler: ALL })};\n`);
 
 // ── Ana sayfa ──
 const one = ['logo-tiger3-ent', 'nebim-v3', 'canias', 'dynamics-bc', 'odoo', 'parasut', 'logo-isbasi', 'pipedrive', 'mikro-jump'].map(id => byId.get(id));
@@ -293,5 +297,4 @@ fs.writeFileSync(path.join(root, 'veri/urunler.json'), JSON.stringify(ALL.map(p 
 const urls = ['', 'katalog.html', 'erp/index.html', 'karsilastir.html', 'kesif.html', 'blog.html', 'metodoloji.html', 'gizlilik.html', 'kullanim-sartlari.html', ...KATEGORI.map(k => k.slug + '/'), 'bulut-erp/', ...ALL.map(p => p.sayfa)];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${TARIH}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-fs.writeFileSync(path.join(root, 'katalog.js'), `// Üretilen dosya (node src/build.js). Kaynak: src/urunler.js, src/kanit.json ve erp-data.js\nconst KATALOG = ${JSON.stringify({ kategoriler: KATEGORI, ozellikler: S.OZ, urunler: ALL })};\n`);
 console.log(`${urls.length} indekslenebilir sayfa üretildi.`);
