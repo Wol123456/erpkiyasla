@@ -105,7 +105,7 @@ section.dark p,section.dark .muted{color:#b6c4e0}section.dark .eyebrow{color:var
 .tag{font-size:.74rem;font-weight:700;background:#eef2f9;color:#33415f;border-radius:7px;padding:3px 9px}
 .tag.f{background:#e4f6f3;color:var(--teal-d)}
 .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
-.dot{display:inline-flex;align-items:center;gap:6px;font-weight:700}.dot:before{content:"";width:8px;height:8px;border-radius:50%;background:#a7b1c5}.dot.ok{color:var(--teal-d)}.dot.ok:before{background:#14b89a;box-shadow:0 0 0 3px rgba(20,184,154,.18)}
+.dot{display:inline-flex;align-items:center;gap:6px;font-weight:700}.dot:before{content:"";width:8px;height:8px;border-radius:50%;background:#a7b1c5}.dot.acik{color:var(--teal-d)}.dot.acik:before{background:#14b89a;box-shadow:0 0 0 3px rgba(20,184,154,.18)}
 .pfoot{display:flex;flex-wrap:wrap;gap:8px}.pfoot .btn{flex:1 1 auto}
 
 .catalog{display:grid;grid-template-columns:268px minmax(0,1fr);gap:26px;align-items:start;padding-top:32px;padding-bottom:64px}
@@ -209,3 +209,7 @@ h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.05}
 .fgrup h3{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}.fgrup ul{list-style:none}.fgrup li{display:flex;gap:9px;align-items:center;padding:3px 0;font-size:.87rem;color:#98a0b8}.fgrup li.on{color:var(--ink);font-weight:600}.fgrup .ok,.fgrup .yok{width:20px;height:20px;font-size:.7rem;flex:none}
 @media(max-width:860px){.hero{padding:124px 0 90px}.page-head{padding:96px 0 32px}.preview{transform:none}#menu a.btn-primary{margin-top:6px}}
 @media print{#tablo thead th{position:static;background:#fff}.table-wrap{max-height:none}}
+.mono.logoimg{background:#fff;border:1px solid #e6e8f6}.mono.logoimg img{width:32px;height:32px;object-fit:contain;display:block}
+.tag.ana{background:#eef0fd;color:#3b2bb0;font-weight:800}
+.kanit{margin-top:14px;font-size:.85rem}.kanit summary{cursor:pointer;font-weight:700}.kanit dt{font-weight:700;margin-top:8px}.kanit dd{color:#5b6280;overflow-wrap:anywhere}
+.filters fieldset{max-height:260px;overflow:auto}

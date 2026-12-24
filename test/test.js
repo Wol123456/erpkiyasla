@@ -6,12 +6,16 @@ const { KATEGORI, urunler: ALL } = require('../src/katalog.js');
 
 assert.strictEqual(new Set(ALL.map(p => p.id)).size, ALL.length, 'tekil kimlik');
 assert.strictEqual(new Set(ALL.map(p => p.ad)).size, ALL.length, 'tekil ad');
-const DURUM = ['Aktif satışta', 'Aktif kullanımda, yeni satış durumu doğrulanmalı', 'Satış durumu belirsiz', 'Satışı sona ermiş', 'Desteği sona ermiş'];
+const { DURUMLAR: DURUM, ALT } = require('../src/urunler.js');
+const { KANIT, BIRLESEN } = require('../src/katalog.js');
 const kats = new Set(KATEGORI.map(k => k.id));
 for (const p of ALL) {
   assert(DURUM.includes(p.durum), p.id + ': durum');
   assert(p.kategoriler.length && p.kategoriler.every(k => kats.has(k)), p.id + ': kategori');
-  if (p.durum === 'Satış durumu belirsiz') assert(!p.ozellikler && !p.fiyat, p.id + ': teyitsiz üründe iddia');
+  if (p.durum === 'Satış durumu doğrulanamadı') assert(!p.ozellikler, p.id + ': teyitsiz üründe iddia');
+  assert(ALT[p.ana] && (p.ikincil || []).every(a => ALT[a] && a !== p.ana), p.id + ': ana/ikincil kategori');
+  assert(p.ad && ['yuksek', 'orta', 'dusuk'].includes(p.guven), p.id + ': güven');
+  for (const k of Object.keys(p.ozellikler || {})) assert(KANIT[p.id].ozellik[k] || p.ozellikler[k] === 'yok', p.id + ': kaynak cümlesi yok ' + k);
   if (p.ozellikler) assert(p.kaynaklar && p.sonDogrulama && p.url, p.id + ': kaynak eksik');
   for (const [k, d] of Object.entries(p.ozellikler || {})) assert(S.ETIKET[k] && ['var', 'yok'].includes(d), p.id + ': ' + k);
   assert(!p.fiyat && !p.fiyatKaynagi, p.id + ': fiyat yayında olmamalı');
@@ -40,7 +44,7 @@ for (const f of pages) {
   }
   assert(/<title>.+<\/title>/.test(h) && /name="description"/.test(h) && (h.match(/<h1/g) || []).length === 1, f + ': başlık yapısı');
 }
-for (const f of pages) assert(!/doğrulanmadı|doğrulanamadı|bilinmiyor/i.test(fs.readFileSync(path.join(root, f), 'utf8')), f + ': belirsiz alan');
+for (const f of pages) assert(!/doğrulanmadı|doğrulanamadı|bilinmiyor/i.test(fs.readFileSync(path.join(root, f), 'utf8').replace(/Satış durumu doğrulanamadı/g, '')), f + ': belirsiz alan');
 console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
 
 (async () => {
@@ -57,7 +61,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     const p = await b.newPage({ viewport: { width: w, height: 800 } });
     p.on('pageerror', e => errors.push(e.message));
     p.on('console', m => m.type() === 'error' && errors.push(p.url() + ' ' + m.text()));
-    for (const f of pages) {
+    for (const f of pages.filter(f => !BIRLESEN.some(b => b.sayfa === f))) {
       await p.goto(base + f);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert(over <= 0, `${f} @${w}: yatay taşma ${over}px`);
@@ -82,6 +86,7 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     await p.check('[value=muhasebe]');
     await p.click('#kesif button');
     assert.strictEqual(await p.locator('.result').count(), 3);
+    for (const b of BIRLESEN) { await p.goto(base + b.sayfa); await p.waitForURL(u => !u.pathname.endsWith(b.sayfa)); }
     await p.goto(base + 'index.html');
     if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="metodoloji.html"]')); }
     await p.fill('.searchbox [name=q]', 'logo'); await p.click('.searchbox button');
@@ -91,6 +96,8 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     assert.strictEqual(await gorunen(), logo, 'arama');
     await p.click('#filtre button[type=reset]');
     await p.waitForFunction(n => document.querySelectorAll('#liste > article:not([hidden])').length === n, ALL.length);
+    await p.selectOption('[name=kategori]', 'd1');
+    assert.strictEqual(await gorunen(), ALL.filter(x => x.ana === 'd1' || (x.ikincil || []).includes('d1')).length, 'alt kategori filtresi');
     await p.selectOption('[name=kategori]', 'crm');
     assert.strictEqual(await gorunen(), ALL.filter(x => x.kategoriler.includes('crm')).length, 'kategori filtresi');
     await p.check('[name=deneme]');

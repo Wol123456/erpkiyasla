@@ -2,10 +2,10 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const S = require('../score.js');
-const { KATEGORI, urunler: ALL, DURUM_BELIRSIZ } = require('./katalog.js');
+const { ALT, KATEGORI, urunler: ALL, BIRLESEN, KANIT, DURUM_BELIRSIZ } = require('./katalog.js');
 const SITE = 'https://erpkiyasla.com/';
 const REPO_ISSUES = 'https://github.com/Wol123456/erpkiyasla/issues';
-const TARIH = '2026-12-23';
+const { TARIH, DURUMLAR } = require('./urunler.js');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const trDate = d => d.split('-').reverse().join('.');
 const KAT = new Map(KATEGORI.map(k => [k.id, k]));
@@ -31,7 +31,7 @@ const I = {
 const icon = n => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const NAV = [['katalog.html', 'Katalog'], ['erp-programlari/index.html', 'ERP'], ['karsilastir.html', 'Karşılaştır'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
 
-function page(file, { title, desc, body, ld = [], scripts = [], noindex }) {
+function page(file, { title, desc, body, ld = [], scripts = [], noindex, yonlendir }) {
   const up = file.includes('/') ? '../' : '';
   const base = file === '404.html' ? '/' : up;
   const adres = file.endsWith('/index.html') && file !== 'erp/index.html' ? file.slice(0, -10) : file;
@@ -45,7 +45,7 @@ function page(file, { title, desc, body, ld = [], scripts = [], noindex }) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+${yonlendir ? `<meta http-equiv="refresh" content="0; url=${yonlendir}">\n` : ''}<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
@@ -83,18 +83,20 @@ const head = (crumb, h1, p, up = '', ek = '') => `<div class="hero page-head"><d
 
 // ── Ürün kartı ──
 const renk = p => [...p.uretici].reduce((t, c) => t + c.charCodeAt(0), 0) % 6;
-const mono = p => `<span class="mono m${renk(p)}" aria-hidden="true">${esc(p.uretici.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr'))}</span>`;
-const durumRozet = p => `<span class="dot${p.durum === 'Aktif satışta' ? ' ok' : ''}">${p.durum}</span>`;
+// Üretici simgesi: üreticinin kendi sitesinden alınan dosya; yoksa harf simgesi
+const LOGO = Object.fromEntries(fs.readdirSync(path.join(root, 'assets/logos')).map(f => [f.split('.')[0], 'assets/logos/' + f]));
+const mono = (p, up = '') => LOGO[p.ureticiKimlik] ? `<span class="mono logoimg" aria-hidden="true"><img src="${up}${LOGO[p.ureticiKimlik]}" alt="" width="32" height="32" loading="lazy"></span>` : `<span class="mono m${renk(p)}" aria-hidden="true">${esc(p.uretici.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr'))}</span>`;
+const durumRozet = p => `<span class="dot${p.durum === 'Aktif satışta' ? ' acik' : ''}">${p.durum}</span>`;
 const ozet = p => p.ozellikler ? Object.keys(p.ozellikler).filter(k => p.ozellikler[k] === 'var').slice(0, 4).map(k => `<span class="tag f">${S.ETIKET[k]}</span>`).join('') : '';
 const dis = (u, t, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 function kart(p, up = '') {
   const has = Object.keys(p.ozellikler || {}).filter(k => p.ozellikler[k] === 'var');
-  const destek = p.durum === DURUM_BELIRSIZ ? [] : [...new Set([...has, ...(p.kategoriler.includes('crm') ? ['crm'] : []), ...(p.kategoriler.includes('mrp') ? ['mrp'] : []), ...(p.kategoriler.includes('uretim') ? ['uretim'] : []), ...(p.kategoriler.includes('muhasebe') ? ['muhasebe'] : [])])];
-  const d = { ad: p.ad, uretici: p.uretici, search: [p.ad, p.uretici, p.aile, ...p.kategoriler.map(k => KAT.get(k).ad)].join(' ').toLocaleLowerCase('tr'), kategori: p.kategoriler.join(' '), sektor: (p.sektorler || []).join(' '), olcek: (p.olcek || []).join(' '), dagitim: (p.dagitim || []).join(' '), lisans: (p.lisans || []).join(' '), deneme: p.deneme ? 1 : 0, ozellik: destek.join(' ') };
+  const altlar = [p.ana, ...(p.ikincil || [])];
+  const d = { ad: p.ad, uretici: p.uretici, search: [p.ad, p.uretici, p.aile, ...altlar.map(a => ALT[a]), ...(p.moduller || [])].join(' ').toLocaleLowerCase('tr'), kategori: [...p.kategoriler, ...altlar].join(' '), sektor: (p.sektorler || []).join(' '), olcek: (p.olcek || []).join(' '), dagitim: (p.dagitim || []).join(' '), lisans: (p.lisans || []).join(' '), durum: DURUMLAR.indexOf(p.durum), deneme: p.deneme ? 1 : 0, ozellik: has.join(' ') };
   return `<article class="card pcard" ${Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>
-<div class="phead">${mono(p)}<div><h3><a href="${up}${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)}</small></div></div>
+<div class="phead">${mono(p, up)}<div><h3><a href="${up}${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)}</small></div></div>
 <p>${esc(p.aciklama)}</p>
-<div class="tags">${p.kategoriler.slice(0, 4).map(k => `<span class="tag">${KAT.get(k).ad}</span>`).join('')}${(p.olcek || []).map(o => `<span class="tag">${S.OLCEK[o]}</span>`).join('')}</div>
+<div class="tags">${altlar.slice(0, 3).map((a, i) => `<span class="tag${i ? '' : ' ana'}">${ALT[a]}</span>`).join('')}</div>
 ${ozet(p) ? `<div class="tags">${ozet(p)}</div>` : ''}
 <div class="meta">${durumRozet(p)}${p.url ? dis(p.url, 'Resmi site ↗') : ''}</div>
 <div class="pfoot"><a class="btn btn-light btn-sm" href="${up}${p.sayfa}">Ürün detayı</a>${p.ozellikler ? `<button type="button" class="btn btn-light btn-sm" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button>` : ''}</div></article>`;
@@ -102,17 +104,20 @@ ${ozet(p) ? `<div class="tags">${ozet(p)}</div>` : ''}
 const sepet = (up = '') => `<div id="sepet" data-hedef="${up}karsilastir.html" hidden><span></span><a class="btn btn-primary btn-sm" href="${up}karsilastir.html">Karşılaştır</a><button type="button" id="sepet-sil">Temizle</button></div>`;
 const secenek = (o, bos = 'Tümü') => `<option value="">${bos}</option>` + Object.entries(o).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
 const nesne = list => Object.fromEntries(list.map(x => [x, x]));
+const kategoriSecenekleri = (bos = 'Tümü') => `<option value="">${bos}</option>` + KATEGORI.slice(0, 11).map(k => `<optgroup label="${k.ad}"><option value="${k.id}">${k.ad} (tümü)</option>${k.alt.filter(a => ALL.some(p => p.ana === a || (p.ikincil || []).includes(a))).map(a => `<option value="${a}">${ALT[a]}</option>`).join('')}</optgroup>`).join('') + KATEGORI.slice(11).map(k => `<option value="${k.id}">${k.ad}</option>`).join('');
+const MODUL = ['muhasebe', 'finans', 'cari', 'stok', 'depo', 'satinalma', 'crm', 'uretim', 'mrp', 'kalite', 'bordro', 'ik', 'proje', 'pos', 'eticaret', 'efatura', 'raporlama', 'mobil'];
 const katalogBolumu = (list, up = '', { kategoriFiltresi = true } = {}) => {
   const sektor = Object.fromEntries(Object.entries(S.SEKTOR).filter(([k]) => list.some(p => (p.sektorler || []).includes(k))));
   return `<div class="wrap catalog"><details class="filter-toggle card" open><summary>Filtreler</summary><form id="filtre" class="filters">
 <label>Ara<input type="search" name="q" placeholder="Ürün, firma…"></label>
-${kategoriFiltresi ? `<label>Kategori<select name="kategori">${secenek(Object.fromEntries(KATEGORI.map(k => [k.id, k.ad])))}</select></label>` : ''}
+${kategoriFiltresi ? `<label>Kategori<select name="kategori">${kategoriSecenekleri()}</select></label>` : ''}
 <label>Üretici<select name="uretici">${secenek(nesne(URETICILER.filter(u => list.some(p => p.uretici === u))))}</select></label>
 <label>Sektör<select name="sektor">${secenek(sektor)}</select></label>
 <label>İşletme ölçeği<select name="olcek">${secenek(S.OLCEK)}</select></label>
-<label>Bulut / yerinde<select name="dagitim">${secenek(S.DAGITIM)}</select></label>
+<label>Bulut desteği<select name="dagitim">${secenek(S.DAGITIM)}</select></label>
 <label>Lisans modeli<select name="lisans">${secenek(S.LISANS)}</select></label>
-<fieldset><legend>Olanaklar</legend><label class="check"><input type="checkbox" name="deneme" value="1">Ücretsiz deneme</label>${[['mobil', 'Mobil destek'], ['uretim', 'Üretim desteği'], ['muhasebe', 'Muhasebe desteği'], ['crm', 'CRM desteği'], ['mrp', 'MRP desteği']].map(([v, t]) => `<label class="check"><input type="checkbox" name="ozellik" value="${v}">${t}</label>`).join('')}</fieldset>
+<label>Satış durumu<select name="durum">${secenek(Object.fromEntries(DURUMLAR.map((d, i) => [i, d]).filter(([i]) => list.some(p => p.durum === DURUMLAR[i]))))}</select></label>
+<fieldset><legend>Modüller</legend><label class="check"><input type="checkbox" name="deneme" value="1">Ücretsiz deneme</label>${MODUL.filter(m => list.some(p => (p.ozellikler || {})[m] === 'var')).map(v => `<label class="check"><input type="checkbox" name="ozellik" value="${v}">${S.ETIKET[v]}</label>`).join('')}</fieldset>
 <p class="muted" style="font-size:.78rem">Bir filtre, yalnızca o bilgiyi resmi kaynağında gördüğümüz ürünleri gösterir.</p>
 <button type="reset" class="btn btn-light btn-sm">Filtreleri temizle</button></form></details>
 <div><div class="results-head"><b id="sayi" aria-live="polite">${list.length} ürün</b><label>Sırala <select name="sirala" form="filtre"><option value="onerilen">Bilgi zenginliği</option><option value="ad">Ürün adı (A–Z)</option><option value="uretici">Üretici (A–Z)</option></select></label></div>
@@ -130,7 +135,7 @@ const yaziKart = () => yazilar.map(([id, kat, b, o]) => `<a class="card vs revea
 
 // ── Ana sayfa ──
 const one = ['logo-tiger3-ent', 'nebim-v3', 'canias', 'dynamics-bc', 'odoo', 'parasut', 'logo-isbasi', 'pipedrive', 'mikro-jump'].map(id => byId.get(id));
-const vitrin = p => `<article class="spot reveal">${mono(p)}<div><h3><a href="${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)} · ${KAT.get(p.kategoriler[0]).ad}</small><p>${esc(p.aciklama)}</p></div><button type="button" class="btn btn-light btn-sm" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button></article>`;
+const vitrin = p => `<article class="spot reveal">${mono(p)}<div><h3><a href="${p.sayfa}">${esc(p.ad)}</a></h3><small>${esc(p.uretici)} · ${ALT[p.ana]}</small><p>${esc(p.aciklama)}</p></div><button type="button" class="btn btn-light btn-sm" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button></article>`;
 const vsler = [['erp', 'canias', 'nebim-v3'], ['crm', 'pipedrive', 'hubspot-crm'], ['muhasebe', 'parasut', 'kolaybi']];
 const vsKart = ([k, a, b]) => {
   const [x, y] = [byId.get(a), byId.get(b)];
@@ -159,7 +164,7 @@ page('index.html', {
 <div class="actions"><a class="btn btn-primary" href="katalog.html">${icon('find')}Kataloğu keşfet</a><a class="btn btn-ghost" href="kesif.html">${icon('check')}Bana uygun ERP'yi bul</a></div>
 <div class="facts"><div><b>${ALL.length}</b><span>yazılım ürünü</span></div><div><b>${URETICILER.length}</b><span>üretici</span></div><div><b>${KATEGORI.length}</b><span>kategori</span></div></div></div>
 ${onizleme}</div></div>
-<div class="wrap"><div class="searchbox"><form action="katalog.html" role="search"><input name="q" type="search" aria-label="Yazılım ara" placeholder="Ürün veya firma adı: Logo, Odoo, Paraşüt…"><select name="kategori" aria-label="Kategori">${secenek(Object.fromEntries(KATEGORI.map(k => [k.id, k.ad])), 'Tüm kategoriler')}</select><select name="olcek" aria-label="İşletme ölçeği">${secenek(S.OLCEK, 'Her ölçek')}</select><button class="btn btn-primary">${icon('find')}Ara</button></form>
+<div class="wrap"><div class="searchbox"><form action="katalog.html" role="search"><input name="q" type="search" aria-label="Yazılım ara" placeholder="Ürün veya firma adı: Logo, Odoo, Paraşüt…"><select name="kategori" aria-label="Kategori">${kategoriSecenekleri('Tüm kategoriler')}</select><select name="olcek" aria-label="İşletme ölçeği">${secenek(S.OLCEK, 'Her ölçek')}</select><button class="btn btn-primary">${icon('find')}Ara</button></form>
 <div class="quick">Hızlı bakış:${[['erp', 'ERP'], ['on-muhasebe', 'Ön muhasebe'], ['crm', 'CRM'], ['mrp', 'MRP']].map(([k, t]) => `<a class="chip" href="katalog.html?kategori=${k}">${t}</a>`).join('')}</div></div></div>
 <section><div class="wrap"><div class="head"><div><p class="eyebrow">Kategoriler</p><h2>İhtiyacınızdan başlayın</h2><p>Bir ürün birden fazla kategoride yer alabilir.</p></div><a href="katalog.html">Tüm katalog →</a></div>
 <div class="cats-main">${['erp', 'muhasebe', 'crm', 'uretim'].map(id => KAT.get(id)).map((k, i) => `<a class="tile t${i} reveal" href="${k.slug}/index.html"><span class="badge-ic">${icon(k.simge)}</span><h3>${k.ad}</h3><small>${k.tanim}</small><b>${icinde(k.id).length} ürün →</b></a>`).join('')}</div>
@@ -185,7 +190,7 @@ const kategoriSayfasi = (slug, baslik, tanim, list, k) => page(`${slug}/index.ht
     + katalogBolumu(list, '../', { kategoriFiltresi: false })
     + `<section class="white"><div class="wrap prose"><h2>Karşılaştırırken neye bakılır?</h2><p>${baslik} değerlendirirken şu ölçütleri kullanıyoruz: ${S.OLCUT[KAT.get(k).grup].map(o => S.ETIKET[o].toLocaleLowerCase('tr')).join(', ')}.</p><h2>İlgili kategoriler</h2><div class="chips">${KATEGORI.filter(x => x.id !== k && list.some(p => p.kategoriler.includes(x.id))).slice(0, 6).map(x => `<a class="chip" href="../${x.slug}/index.html">${x.ad}</a>`).join('')}</div></div></section>`
 });
-const BASLIK = { erp: 'ERP programları', muhasebe: 'Muhasebe programları', 'on-muhasebe': 'Ön muhasebe programları', ticari: 'Ticari programlar', mrp: 'MRP programları', uretim: 'Üretim yönetimi yazılımları', crm: 'CRM programları', ik: 'İK ve bordro programları', stok: 'Stok takip programları', bi: 'İş zekâsı ve raporlama yazılımları', proje: 'Proje yönetimi yazılımları', edonusum: 'e-Dönüşüm ve e-Belge programları', perakende: 'Perakende ve POS programları', bulut: 'Bulut işletme yazılımları' };
+const BASLIK = { sektorel: 'Sektörel yazılımlar', erp: 'ERP programları', muhasebe: 'Muhasebe programları', 'on-muhasebe': 'Ön muhasebe programları', ticari: 'Ticari programlar', mrp: 'MRP programları', uretim: 'Üretim yönetimi yazılımları', crm: 'CRM programları', ik: 'İK ve bordro programları', stok: 'Stok takip programları', bi: 'İş zekâsı ve raporlama yazılımları', proje: 'Proje yönetimi yazılımları', edonusum: 'e-Dönüşüm ve e-Belge programları', perakende: 'Perakende ve POS programları', bulut: 'Bulut işletme yazılımları' };
 for (const k of KATEGORI) kategoriSayfasi(k.slug, BASLIK[k.id], k.tanim, icinde(k.id), k.id);
 const bulutErp = icinde('erp').filter(p => (p.dagitim || []).includes('bulut') || p.kategoriler.includes('bulut'));
 kategoriSayfasi('bulut-erp', 'Bulut ERP programları', 'Tarayıcı üzerinden, sunucu kurmadan kullanılabilen ERP yazılımları.', bulutErp, 'erp');
@@ -196,14 +201,17 @@ page('erp/index.html', {
 });
 
 // ── Ürün sayfaları ──
+const KAYNAK_TIPI = { 'urun-sayfasi': 'Resmî ürün sayfası', 'karsilastirma-tablosu': 'Resmî karşılaştırma tablosu', 'arama-ozeti': 'Resmî siteden arama özeti' };
+const GUVEN = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' };
 for (const p of ALL) {
   const up = '../', ana = KAT.get(p.kategoriler[0]);
   const benzer = sirala(ALL.filter(x => x.id !== p.id && x.kategoriler.includes(ana.id) && x.ozellikler)).sort((a, b) => (b.uretici !== p.uretici) - (a.uretici !== p.uretici)).slice(0, 3);
   const satir = (t, v) => v ? `<dt>${t}</dt><dd>${v}</dd>` : '';
   const olcut = p.ozellikler ? S.OLCUT[ana.grup] : [];
+  const kanit = (KANIT[p.id] || {}).ozellik || {};
   const olanak = p.ozellikler ? Object.entries(S.GRUP).map(([g, ad]) => {
     const l = S.OZ.filter(o => o[2] === g && olcut.includes(o[0]));
-    return l.length ? `<div class="fgrup"><h3>${ad}</h3><ul>${l.map(([k, t]) => p.ozellikler[k] === 'var' ? `<li class="on"><span class="ok">✓</span>${t}</li>` : `<li><span class="yok">—</span>${t}</li>`).join('')}</ul></div>` : '';
+    return l.length ? `<div class="fgrup"><h3>${ad}</h3><ul>${l.map(([k, t]) => p.ozellikler[k] === 'var' ? `<li class="on" title="${esc(kanit[k] || '')}"><span class="ok">✓</span>${t}</li>` : `<li><span class="yok">—</span>${t}</li>`).join('')}</ul></div>` : '';
   }).join('') : '';
   page(p.sayfa, {
     title: `${p.ad}: özellikleri | ERPKıyasla`, desc: `${p.ad} (${p.uretici}): ${p.aciklama}`,
@@ -211,9 +219,11 @@ for (const p of ALL) {
     body: head(`<a href="${up}${ana.slug}/index.html">${ana.ad}</a> / ${esc(p.ad)}`, esc(p.ad), `${esc(p.uretici)} · ${esc(p.aciklama)}`, up,
       `<div class="actions">${p.ozellikler ? `<button type="button" class="btn btn-primary" data-ekle="${p.id}" aria-pressed="false">Karşılaştırmaya ekle</button>` : ''}${p.ozellikler && benzer[0] ? `<a class="btn btn-ghost" href="${up}karsilastir.html?kategori=${ana.id}&urunler=${p.id},${benzer[0].id}">${esc(benzer[0].ad)} ile karşılaştır</a>` : ''}${p.url ? dis(p.url, 'Resmi ürün sayfası ↗', 'btn btn-ghost') : ''}</div>`)
       + `<section><div class="wrap">${p.not ? `<p class="note" style="margin-bottom:22px">${esc(p.not)}</p>` : ''}<div class="detail"><div class="rows">
-${olanak ? `<div class="card"><h2>Özellikler <small class="muted">${olcut.filter(k => p.ozellikler[k] === 'var').length} / ${olcut.length}</small></h2><div class="fgrid">${olanak}</div><p class="muted" style="margin-top:14px;font-size:.83rem">✓ resmi sayfada geçiyor · — incelenen sayfada belirtilmiyor. Bir modül her pakete dahil olmayabilir.</p></div>` : ''}
+${olanak ? `<div class="card"><h2>Özellikler <small class="muted">${olcut.filter(k => p.ozellikler[k] === 'var').length} / ${olcut.length}</small></h2><div class="fgrid">${olanak}</div><p class="muted" style="margin-top:14px;font-size:.83rem">✓ resmi sayfada geçiyor · — incelenen sayfada belirtilmiyor. Bir modül her pakete dahil olmayabilir.</p>
+<details class="kanit"><summary>Her ✓ işaretinin kaynak cümlesi</summary><dl>${olcut.filter(k => p.ozellikler[k] === 'var').map(k => `<dt>${S.ETIKET[k]}</dt><dd>“${esc(kanit[k] || '')}”</dd>`).join('')}</dl></details></div>` : `<div class="card"><h2>Özellikler</h2><p class="muted">Bu ürün için özellik listesi, resmî sayfası okunup cümle cümle kontrol edilmeden yayınlanmaz. Güncel özellikleri üreticiden öğrenin.</p></div>`}
+${p.moduller ? `<div class="card"><h2>Üreticinin saydığı modüller</h2><div class="chips">${p.moduller.map(m => `<span class="tag">${esc(m)}</span>`).join('')}</div></div>` : ''}
 ${p.kaynaklar ? `<div class="card"><h2>Kaynaklar</h2>${p.kaynaklar.map(k => `<p>${dis(k.url, esc(new URL(k.url).hostname + new URL(k.url).pathname))}</p>`).join('')}</div>` : ''}</div>
-<aside class="card"><h2>Ürün bilgileri</h2><dl class="spec">${satir('Üretici', p.ureticiUrl ? dis(p.ureticiUrl, esc(p.uretici)) : esc(p.uretici))}${satir('Ürün ailesi', esc(p.aile))}${satir('Kategoriler', p.kategoriler.map(k => `<a href="${up}${KAT.get(k).slug}/index.html">${KAT.get(k).ad}</a>`).join(', '))}${satir('Hedef ölçek', p.olcek && p.olcek.map(o => S.OLCEK[o]).join(', '))}${satir('Sektörler', p.sektorler && p.sektorler.map(s => S.SEKTOR[s]).join(', '))}${satir('Kurulum', p.dagitim && p.dagitim.map(d => S.DAGITIM[d]).join(', '))}${satir('Lisans', p.lisansNot ? esc(p.lisansNot) : p.lisans && p.lisans.map(l => S.LISANS[l]).join(', '))}${satir('Ücretsiz deneme', p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme))}${satir('Satış durumu', durumRozet(p))}${satir('Son doğrulama', p.sonDogrulama && trDate(p.sonDogrulama))}</dl></aside></div>
+<aside class="card"><h2>Ürün bilgileri</h2><dl class="spec">${satir('Üretici', p.ureticiUrl ? dis(p.ureticiUrl, esc(p.uretici)) : esc(p.uretici))}${satir('Ürün ailesi', esc(p.aile))}${satir('Ana kategori', `<a href="${up}${ana.slug}/index.html">${ALT[p.ana]}</a>`)}${satir('Diğer kategoriler', p.ikincil && p.ikincil.map(a => ALT[a]).join(', '))}${satir('Hedef ölçek', p.olcek && p.olcek.map(o => S.OLCEK[o]).join(', '))}${satir('Sektörler', p.sektorler && p.sektorler.map(s => S.SEKTOR[s]).join(', '))}${satir('Kurulum', p.dagitim && p.dagitim.map(d => S.DAGITIM[d]).join(', '))}${satir('Lisans', p.lisansNot ? esc(p.lisansNot) : p.lisans && p.lisans.map(l => S.LISANS[l]).join(', '))}${satir('Ücretsiz deneme', p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme))}${satir('Satış durumu', durumRozet(p))}${satir('Son doğrulama', p.sonDogrulama && trDate(p.sonDogrulama))}${satir('Bilginin dayanağı', KAYNAK_TIPI[p.kaynakTipi])}${satir('Veri güveni', GUVEN[p.guven])}</dl></aside></div>
 ${benzer.length ? `<h2 style="margin:40px 0 16px">Benzer ürünler</h2><div class="grid">${benzer.map(x => kart(x, up)).join('')}</div>` : ''}</div></section>${sepet(up)}`
   });
 }
@@ -246,7 +256,8 @@ page('blog.html', {
 const metin = (file, crumb, h1, p, inner, extra = {}) => page(file, { title: `${h1} | ERPKıyasla`, desc: p, body: head(crumb, h1, p) + `<section><div class="wrap prose">${inner}</div></section>`, ...extra });
 metin('metodoloji.html', 'Metodoloji', 'Değerlendirme metodolojisi', 'Hangi bilgiyi yayınladığımız ve eşleşme oranını nasıl hesapladığımız.',
   `<h2>Hangi bilgiyi yayınlıyoruz?</h2><p>Özellikleri üreticinin resmi sayfasından okuyoruz. ✓ işareti o özelliğin sayfada geçtiğini, — işareti incelediğimiz sayfada belirtilmediğini gösterir; — ürünün o özelliği kesin olarak sunmadığı anlamına gelmez. Bayi veya üçüncü taraf bilgisini resmi bilgi gibi göstermiyoruz. Bir özellik bir üründe listelenmiyorsa, o konuda bir şey iddia etmiyoruz.</p>
-<h2>Satış durumu</h2><ul><li><b>Aktif satışta:</b> Ürünün resmi sayfasını açtık ve güncel olarak sunulduğunu gördük.</li><li><b>Aktif kullanımda, yeni satış durumu doğrulanmalı:</b> Ürün kullanılıyor, ancak güncel tanıtım başka bir ad altında yapılıyor.</li><li><b>Satış durumu belirsiz:</b> Resmi sayfadan teyit edemedik. Bu ürünler için özellik yayınlamıyoruz.</li><li><b>Satışı sona ermiş / Desteği sona ermiş:</b> Yalnızca üretici açıkça duyurduysa kullanılır.</li></ul>
+<h2>Satış durumu</h2><ul><li><b>Aktif satışta:</b> Üreticinin resmî sitesinde güncel ürün sunumu, demo, teklif veya satın alma yönlendirmesi var.</li><li><b>Aktif ürün, satış kanalı doğrulanmalı:</b> Ürün resmî sitede yer alıyor, ancak Türkiye satış kanalını veya güncel satış yönlendirmesini göremedik.</li><li><b>Satış durumu doğrulanamadı:</b> Resmî kaynaktan teyit edemedik. Bu ürünler için özellik yayınlamıyoruz.</li><li><b>Satıştan kaldırılmış / Desteği sona ermiş:</b> Yalnızca üretici açıkça duyurduysa kullanılır.</li></ul>
+<h2>Kaynak ve güven</h2><p><b>Yüksek:</b> ürünün resmî sayfasını okuduk. <b>Orta:</b> site otomatik okumaya kapalı; bilgi, arama motorunun yalnızca resmî alan adından döndürdüğü özetten alındı ve özellik işareti verilmedi. <b>Düşük:</b> resmî kaynak bulunamadı. Her ✓ işaretinin dayandığı cümle ürün sayfasında gösterilir.</p>
 <h2>Kategoriye özel karşılaştırma</h2><p>ERP, muhasebe, CRM ve üretim yazılımları ayrı ölçütlerle karşılaştırılır.</p>
 <h2>Eşleşme oranı</h2><p>ERP bulucuda ihtiyaç eşleşmesi ${S.AGIRLIK.modul}, sektör ${S.AGIRLIK.sektor} ağırlık taşır. Eşitlikte ürün adı belirler. Bu bir kalite puanı değildir.</p>
 <h2>Bağımsızlık</h2><p>Sponsorlu ürün veya ücretli yerleşim yoktur. İleride olursa “Sponsorlu” diye etiketlenir ve sıralamayı etkilemez.</p><h2>Düzeltme</h2><p>Hatalı bilgi gördüyseniz resmi kaynak bağlantısıyla <a href="${REPO_ISSUES}" rel="noopener">bildirin</a>.</p>`);
@@ -258,8 +269,26 @@ metin('kullanim-sartlari.html', 'Kullanım Şartları', 'Kullanım şartları', 
   `<p>İçerik bilgilendirme amaçlıdır; satın alma, hukuk veya mali danışmanlık değildir. Özellikleri karar öncesinde firmadan teyit edin.</p><p>Ürün adları ve markalar sahiplerine aittir. Listelenmek, firmayla ticari ilişki olduğu anlamına gelmez.</p>`);
 page('404.html', { title: 'Sayfa bulunamadı | ERPKıyasla', desc: 'Aradığınız sayfa bulunamadı.', noindex: true, body: head('404', 'Sayfa bulunamadı', 'Adres değişmiş veya hatalı olabilir.').replace(/href="index.html"/, 'href="/index.html"') + '<section><div class="wrap"><a class="btn btn-primary" href="/index.html">Ana sayfaya dön</a></div></section>' });
 
+// Birleştirilen kayıtların eski adresleri yeni sayfaya yönlenir
+for (const b of BIRLESEN) {
+  const h = byId.get(b.hedef), up = '../';
+  page(b.sayfa, { title: `${b.ad} → ${h.ad} | ERPKıyasla`, desc: b.neden, noindex: true, yonlendir: up + h.sayfa, body: head('Yönlendirme', esc(b.ad), esc(b.neden), up, `<div class="actions"><a class="btn btn-primary" href="${up}${h.sayfa}">${esc(h.ad)} sayfasına git</a></div>`) });
+}
+
+// ── Veri dışa aktarımı ──
+fs.mkdirSync(path.join(root, 'veri'), { recursive: true });
+fs.writeFileSync(path.join(root, 'veri/urunler.json'), JSON.stringify(ALL.map(p => ({
+  product_id: p.id, manufacturer_id: p.ureticiKimlik, manufacturer_name: p.uretici, official_product_name: p.ad, product_family: p.aile,
+  primary_category: ALT[p.ana], secondary_categories: (p.ikincil || []).map(a => ALT[a]), product_description: p.aciklama,
+  features: Object.entries(p.ozellikler || {}).map(([k, v]) => ({ name: S.ETIKET[k], available: v === 'var', source_url: KANIT[p.id].url, evidence: KANIT[p.id].ozellik[k] })),
+  modules: p.moduller || [], industries: (p.sektorler || []).map(x => S.SEKTOR[x]), business_size: (p.olcek || []).map(x => S.OLCEK[x]),
+  deployment_type: (p.dagitim || []).map(x => S.DAGITIM[x]), licensing_model: (p.lisans || []).map(x => S.LISANS[x]), sales_status: p.durum,
+  official_product_url: p.url || null, manufacturer_official_url: p.ureticiUrl, source_url: (p.kaynaklar || []).map(k => k.url), source_type: p.kaynakTipi,
+  verification_date: p.sonDogrulama || null, data_confidence: p.guven
+})), null, 1) + '\n');
+
 const urls = ['', 'katalog.html', 'erp/index.html', 'karsilastir.html', 'kesif.html', 'blog.html', 'metodoloji.html', 'gizlilik.html', 'kullanim-sartlari.html', ...KATEGORI.map(k => k.slug + '/'), 'bulut-erp/', ...ALL.map(p => p.sayfa)];
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${TARIH}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-fs.writeFileSync(path.join(root, 'katalog.js'), `// Üretilen dosya (node src/build.js). Kaynak: src/urunler.js ve erp-data.js\nconst KATALOG = ${JSON.stringify({ kategoriler: KATEGORI, ozellikler: S.OZ, urunler: ALL })};\n`);
+fs.writeFileSync(path.join(root, 'katalog.js'), `// Üretilen dosya (node src/build.js). Kaynak: src/urunler.js, src/kanit.json ve erp-data.js\nconst KATALOG = ${JSON.stringify({ kategoriler: KATEGORI, ozellikler: S.OZ, urunler: ALL })};\n`);
 console.log(`${urls.length} indekslenebilir sayfa üretildi.`);
