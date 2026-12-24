@@ -88,6 +88,11 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     assert.strictEqual(await p.locator('.result').count(), 3);
     for (const b of BIRLESEN) { await p.goto(base + b.sayfa); await p.waitForURL(u => !u.pathname.endsWith(b.sayfa)); }
     await p.goto(base + 'index.html');
+    if (w < 860) { await p.click('.menu-btn'); await p.click('.drop-btn'); } else await p.hover('.drop');
+    assert.strictEqual(await p.locator('#cozumler a:visible').count(), KATEGORI.length, 'çözümler menüsü');
+    await p.click('#cozumler a[href^="crm-programlari/"]');
+    await p.waitForURL(/crm-programlari\/index\.html#urunler/);
+    await p.goto(base + 'index.html');
     if (w < 860) { await p.click('.menu-btn'); assert(await p.isVisible('#menu a[href="metodoloji.html"]')); }
     await p.fill('.searchbox [name=q]', 'logo'); await p.click('.searchbox button');
     await p.waitForURL(/katalog\.html\?q=logo/);

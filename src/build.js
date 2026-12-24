@@ -29,7 +29,7 @@ const I = {
   check: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zm-3 9 2 2 4-4"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'
 };
 const icon = n => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
-const NAV = [['katalog.html', 'Katalog'], ['erp-programlari/index.html', 'ERP'], ['karsilastir.html', 'Karşılaştır'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
+const NAV = [['katalog.html', 'Katalog'], ['karsilastir.html', 'Karşılaştır'], ['blog.html', 'Rehberler'], ['metodoloji.html', 'Metodoloji']];
 
 function page(file, { title, desc, body, ld = [], scripts = [], noindex, yonlendir }) {
   const up = file.includes('/') ? '../' : '';
@@ -37,7 +37,10 @@ function page(file, { title, desc, body, ld = [], scripts = [], noindex, yonlend
   const adres = file.endsWith('/index.html') && file !== 'erp/index.html' ? file.slice(0, -10) : file;
     const url = SITE + (file === 'index.html' ? '' : adres);
   const crumb = file === 'index.html' ? [] : [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: SITE }, { '@type': 'ListItem', position: 2, name: title.split(' | ')[0], item: url }] }];
-  const nav = NAV.map(([h, t]) => `<a href="${base}${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const bag = ([h, t]) => `<a href="${base}${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`;
+  const cozum = k => `<a href="${base}${k.slug}/index.html#urunler"${file === k.slug + '/index.html' ? ' aria-current="page"' : ''}>${k.ad}</a>`;
+  const acilir = `<div class="drop"><button type="button" class="drop-btn" aria-expanded="false" aria-controls="cozumler">Çözümler <span aria-hidden="true">▾</span></button><div class="drop-menu" id="cozumler">${KATEGORI.slice(0, 11).map(cozum).join('')}<hr>${KATEGORI.slice(11).map(cozum).join('')}</div></div>`;
+  const nav = bag(NAV[0]) + acilir + NAV.slice(1).map(bag).join('');
   const logo = `<a class="logo" href="${base}index.html">${icon('logo')}<span>ERP<span>Kıyasla</span></span></a>`;
   const html = `<!DOCTYPE html>
 <html lang="tr">
@@ -108,7 +111,7 @@ const kategoriSecenekleri = (bos = 'Tümü') => `<option value="">${bos}</option
 const MODUL = ['muhasebe', 'finans', 'cari', 'stok', 'depo', 'satinalma', 'crm', 'uretim', 'mrp', 'kalite', 'bordro', 'ik', 'proje', 'pos', 'eticaret', 'efatura', 'raporlama', 'mobil'];
 const katalogBolumu = (list, up = '', { kategoriFiltresi = true } = {}) => {
   const sektor = Object.fromEntries(Object.entries(S.SEKTOR).filter(([k]) => list.some(p => (p.sektorler || []).includes(k))));
-  return `<div class="wrap catalog"><details class="filter-toggle card" open><summary>Filtreler</summary><form id="filtre" class="filters">
+  return `<div class="wrap catalog" id="urunler"><details class="filter-toggle card" open><summary>Filtreler</summary><form id="filtre" class="filters">
 <label>Ara<input type="search" name="q" placeholder="Ürün, firma…"></label>
 ${kategoriFiltresi ? `<label>Kategori<select name="kategori">${kategoriSecenekleri()}</select></label>` : ''}
 <label>Üretici<select name="uretici">${secenek(nesne(URETICILER.filter(u => list.some(p => p.uretici === u))))}</select></label>

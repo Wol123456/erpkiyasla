@@ -213,3 +213,12 @@ h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.05}
 .tag.ana{background:#eef0fd;color:#3b2bb0;font-weight:800}
 .kanit{margin-top:14px;font-size:.85rem}.kanit summary{cursor:pointer;font-weight:700}.kanit dt{font-weight:700;margin-top:8px}.kanit dd{color:#5b6280;overflow-wrap:anywhere}
 .filters fieldset{max-height:260px;overflow:auto}
+.drop{position:relative}
+.drop-btn{color:#c6d1e8;background:none;border:0;font:inherit;font-weight:600;font-size:.91rem;padding:8px 13px;border-radius:10px;cursor:pointer}
+.drop-btn:hover,.drop.open .drop-btn{color:#fff;background:rgba(255,255,255,.09)}
+.drop-menu{display:none;position:absolute;top:100%;left:0;min-width:270px;max-height:calc(100vh - 110px);overflow:auto;padding:8px;background:#12153a;border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 24px 48px -20px rgba(12,14,44,.9);z-index:30}
+.drop-menu a{display:block}.drop-menu hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:6px 8px}
+.drop.open .drop-menu,.drop:focus-within .drop-menu{display:block}
+@media(hover:hover){.drop:hover .drop-menu{display:block}}
+.catalog{scroll-margin-top:92px}
+@media(max-width:860px){.drop-btn{width:100%;text-align:left}.drop-menu{position:static;box-shadow:none;max-height:45vh;min-width:0}.drop:focus-within:not(.open) .drop-menu{display:none}#menu{max-height:calc(100vh - 100px);overflow:auto}}
