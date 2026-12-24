@@ -57,7 +57,7 @@
   const karsilastir = {
     ad: (a, b) => a.dataset.ad.localeCompare(b.dataset.ad, 'tr'),
     uretici: (a, b) => a.dataset.uretici.localeCompare(b.dataset.uretici, 'tr') || karsilastir.ad(a, b),
-    onerilen: (a, b) => a.dataset.sira - b.dataset.sira
+    onerilen: (a, b) => b.dataset.puan - a.dataset.puan || a.dataset.sira - b.dataset.sira
   };
   function uygula() {
     const f = new FormData(form);
@@ -68,7 +68,7 @@
       const d = el.dataset, has = (alan, v) => !v || (d[alan] || '').split(' ').includes(v);
       const ok = ara.every(k => d.search.includes(k)) && (!f.get('uretici') || d.uretici === f.get('uretici'))
         && ['kategori', 'sektor', 'olcek', 'dagitim', 'lisans', 'durum'].every(a => has(a, f.get(a)))
-        && (!f.get('deneme') || d.deneme === '1') && ozellik.every(o => has('ozellik', o));
+        && (!f.get('deneme') || d.deneme === '1') && (!f.get('puan') || +d.puan >= +f.get('puan')) && ozellik.every(o => has('ozellik', o));
       el.hidden = !ok; if (ok) n++;
     }
     items.sort(karsilastir[f.get('sirala')] || karsilastir.onerilen).forEach(el => liste.appendChild(el));

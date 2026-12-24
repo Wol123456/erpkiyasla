@@ -223,3 +223,11 @@ h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.05}
 .catalog{scroll-margin-top:92px}
 @media(max-width:860px){.drop-btn{width:100%;text-align:left}.drop-menu{position:static;box-shadow:none;max-height:45vh;min-width:0}.drop:focus-within:not(.open) .drop-menu{display:none}#menu{max-height:calc(100vh - 100px);overflow:auto}}
 .drop-menu a{padding-left:24px!important}.drop-menu::before{content:"Çözümler";display:block;padding:8px 13px 6px;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4ef0cf}
+.puan{font-size:.8rem;color:#5b6280;font-weight:600}.puan b{color:var(--ink);font-size:.95rem}
+.sirala{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem;font-weight:700}
+.sirala label{position:relative;cursor:pointer}.sirala input{position:absolute;opacity:0;pointer-events:none}.sirala label span{display:block;padding:7px 13px;border-radius:999px;border:1px solid #dfe2f3;background:#fff}
+.sirala input:checked+span{background:var(--grad);color:#fff;border-color:transparent}.sirala input:focus-visible+span{outline:2px solid var(--violet);outline-offset:2px}
+.pfoot{flex-wrap:wrap}
+.teklif{display:grid;gap:14px;max-width:560px;margin:0 auto}.teklif label{display:grid;gap:5px;font-weight:700;font-size:.9rem}.teklif label.check{display:flex;gap:9px;font-weight:500;align-items:flex-start}
+.teklif input:not([type=checkbox]),.teklif select,.teklif textarea{font:inherit;padding:11px 13px;border:1px solid #dfe2f3;border-radius:12px;width:100%;min-width:0}
+.teklif input[type=checkbox]{flex:none;margin-top:4px}.teklif .bot{position:absolute;left:-9999px}#teklif-durum:empty{display:none}
