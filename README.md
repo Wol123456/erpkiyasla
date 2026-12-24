@@ -3,15 +3,16 @@
 Türkiye'deki ERP, muhasebe, CRM, MRP ve işletme yazılımları için bağımsız keşif ve karşılaştırma rehberi. Sunucusu ve veritabanı yoktur (GitHub Pages).
 
 ## Güncelleme
-1. Ürün ve kategori: `src/urunler.js` (eski doğrulanmış ERP kayıtları `erp-data.js` içinde kalır, `src/katalog.js` ikisini birleştirir) — blog: `src/blog/` — sayfalar: `src/build.js`
+1. Ürün ve kategori: `src/urunler.js` (eski doğrulanmış ERP kayıtları `erp-data.js` içinde kalır, `src/katalog.js` birleştirir) — blog: `src/blog/` — sayfalar: `src/build.js`
 2. `node src/build.js` (HTML, `katalog.js`, sitemap ve robots.txt yeniden üretilir; elle düzenlemeyin)
 3. `NODE_PATH=$(npm root -g) node test/test.js`
 
 ## Veri kuralları
-- Özellik listesi `src/ozellik-listesi.js`; ürün eşleşmeleri `src/ozellikler.json` (resmi sayfa metninde anahtar kelime taraması). “—” sayfada belirtilmiyor demektir.
-- Fiyat yayınlanmaz.
-- Resmi sayfası teyit edilemeyen ürün “Satış durumu belirsiz” olur; özellik taşımaz.
-- Her ürün ayrı kayıttır; üretici adı ürün adından ayrı tutulur.
-- Sponsorlu yerleşim yoktur.
+- Kategori mimarisi A–K `src/urunler.js` içindedir; her ürünün tek bir ana kategorisi vardır.
+- ✓ işareti yalnızca `src/kanit.json` içinde kaynak cümlesi varsa gösterilir. Yeni ✓ eklerken cümleyi ve adresi yazın. “—” sayfada belirtilmiyor demektir.
+- Satış durumu: Aktif satışta / Aktif ürün, satış kanalı doğrulanmalı / Satış durumu doğrulanamadı / Satıştan kaldırılmış / Desteği sona ermiş.
+- Veri güveni: yüksek (resmî sayfa okundu), orta (yalnızca resmî alan adından arama özeti; özellik verilmez), düşük.
+- Üretilen veri dosyası: `veri/urunler.json`.
+- Fiyat yayınlanmaz. Modül, ayrı ürün gibi listelenmez. Sponsorlu yerleşim yoktur.
 
-Yazı tipi: Manrope (SIL OFL, `assets/fonts/LICENSE`).
+Yazı tipi: Manrope (SIL OFL, `assets/fonts/LICENSE`). `assets/logos/` içindeki simgeler üreticilerin kendi sitelerinden alınmıştır; markalar sahiplerine aittir.

@@ -1,29 +1,31 @@
-// erp-data.js (mevcut doğrulanmış kayıtlar) + urunler.js → düz ürün listesi
+// urunler.js + kanit.json (her ✓ için kaynak cümlesi) + erp-data.js (not ve lisans bilgisi) → ürün listesi
 const VENDORS = require('../erp-data.js');
-const { TARIH, A, B, KATEGORI, URETICI, URUNLER } = require('./urunler.js');
-const CIKAN = require('./ozellikler.json');
+const { TARIH, A, Y, ALT, KATEGORI, URETICI, URUNLER, BIRLESEN } = require('./urunler.js');
+const KANIT = require('./kanit.json');
 const eski = new Map(VENDORS.flatMap(v => v.urunler).map(p => [p.id, p]));
+const H = { efatura: ['h1', 'h2'], eirsaliye: ['h3'], edefter: ['h4'], edonusum: ['h1'] };
+const GRUP_SAYFA = Object.fromEntries(KATEGORI.slice(0, 11).flatMap(k => k.alt.map(a => [a, k.id])));
 
-const urunler = URUNLER.map(([id, uk, ad, aile, kategoriler, aciklama, ek]) => {
-  const e = eski.get(id) || {};
+const urunler = URUNLER.map(([id, uk, ad, aile, ana, ikincil, aciklama, ek]) => {
+  const e = eski.get(id) || {}, kanit = KANIT[id];
   const [uretici, ureticiUrl] = URETICI[uk];
-  const ozellikler = e.ozellikler ? { ...e.ozellikler } : ek.f ? Object.fromEntries(ek.f.map(k => [k, 'var'])) : undefined;
-  let oz = ozellikler;
-  if (CIKAN[id]) oz = { ...Object.fromEntries(CIKAN[id].map(k => [k, 'var'])), ...(ozellikler || {}) };
-  if (id === 'mikro-jump') Object.assign(oz, { crm: 'yok', ik: 'yok' });
-  const url = ek.u || e.resmiSite || ureticiUrl;
-  const durum = ek.d || A;
-  const kaynaklar = e.kaynaklar || (durum !== B && url ? [url, ...(ek.k || [])].map(u => ({ url: u, tarih: TARIH })) : undefined);
-  const dagitim = oz ? ['bulut', 'yerinde'].filter(k => oz[k] === 'var') : [];
+  const durum = ek.d || A, guven = ek.g || 'yuksek';
+  const ozellikler = kanit && durum !== Y ? Object.fromEntries(Object.keys(kanit.ozellik).map(k => [k, 'var'])) : undefined;
+  if (id === 'mikro-jump') Object.assign(ozellikler, { crm: 'yok', ik: 'yok' });
+  const url = durum === Y ? undefined : ek.u || e.resmiSite || ureticiUrl;
+  const alt = [...new Set([ana, ...ikincil.split(' ').filter(Boolean), ...Object.keys(ozellikler || {}).flatMap(k => ozellikler[k] === 'var' && H[k] || [])])];
+  const dagitim = ['bulut', 'yerinde'].filter(k => (ozellikler || {})[k] === 'var' || k === 'bulut' && alt.includes('a3'));
+  const kategoriler = [...new Set([GRUP_SAYFA[ana], ...KATEGORI.filter(k => k.alt.some(a => alt.includes(a))).map(k => k.id), ...(dagitim.includes('bulut') ? ['bulut'] : [])])];
+  const kaynaklar = url ? [...new Set([kanit && kanit.url, url, ...(guven === 'yuksek' ? (e.kaynaklar || []).map(k => k.url) : [])].filter(Boolean))].map(u => ({ url: u, tarih: TARIH })) : undefined;
   const p = {
-    id, uretici, ureticiUrl, ad, aile, kategoriler, aciklama, durum, url,
+    id, ureticiKimlik: uk, uretici, ureticiUrl, ad, aile, ana, ikincil: alt.slice(1), kategoriler, aciklama, durum, guven, url,
+    kaynakTipi: durum === Y ? 'yok' : guven === 'orta' ? 'arama-ozeti' : id === 'mikro-jump' || id === 'mikro-run' || id === 'mikro-fly' ? 'karsilastirma-tablosu' : 'urun-sayfasi',
     olcek: ek.o, sektorler: [...new Set([...(e.sektorler || []), ...(ek.s || [])])],
-    ozellikler: oz, dagitim, lisans: ek.lisans, lisansNot: e.lisans, deneme: ek.deneme,
-    not: e.not, kaynaklar,
-    sonDogrulama: kaynaklar ? e.sonDogrulama || TARIH : undefined,
+    ozellikler, moduller: ek.m, dagitim, lisans: ek.lisans, lisansNot: e.lisans, deneme: ek.deneme,
+    not: e.not, kaynaklar, sonDogrulama: kaynaklar ? TARIH : undefined,
     sayfa: (eski.has(id) ? 'erp/' : 'urun/') + id + '.html'
   };
   return JSON.parse(JSON.stringify(p, (k, v) => Array.isArray(v) && !v.length ? undefined : v));
 });
-for (const id of eski.keys()) if (!urunler.some(p => p.id === id)) throw new Error('katalogda eksik eski kayıt: ' + id);
-module.exports = { KATEGORI, urunler, DURUM_BELIRSIZ: B };
+for (const id of eski.keys()) if (!urunler.some(p => p.id === id) && !BIRLESEN.some(b => b.id === id)) throw new Error('katalogda eksik eski kayıt: ' + id);
+module.exports = { ALT, KATEGORI, urunler, BIRLESEN, KANIT, DURUM_BELIRSIZ: Y };
