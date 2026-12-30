@@ -155,5 +155,45 @@
   "kaynak": "hubspot.com",
   "tarih": "2026-12-30",
   "ek": "Yeni müşterilere indirimli tutar; liste 20 USD. Ücretsiz plan da var."
+ },
+ "eta-v8": {
+  "paket": "E I ticari paket (stok, cari, fatura, kasa; tek kullanıcı)",
+  "tutar": 65900,
+  "donem": "ilk",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "eta.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Eğitim, bir yıllık servis ve güncelleme garantisi dahildir. Çok kullanıcı ve ek modüller ayrıca ücretlidir."
+ },
+ "eta-sql": {
+  "paket": "E I ticari paket (stok, cari, fatura, kasa; tek kullanıcı)",
+  "tutar": 96000,
+  "donem": "ilk",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "eta.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Eğitim, bir yıllık servis ve güncelleme garantisi dahildir. Çok kullanıcı ve ek modüller ayrıca ücretlidir."
+ },
+ "salesforce-sales": {
+  "paket": "Starter Suite (aylık veya yıllık)",
+  "tutar": 25,
+  "donem": "kullanici-ay",
+  "kdv": "yok",
+  "para": "USD",
+  "kaynak": "salesforce.com",
+  "tarih": "2026-12-30",
+  "ek": "Giriş paketi Starter Suite’tir. Pro Suite: 100 USD (yıllık ödemeli)."
+ },
+ "zoho-books": {
+  "paket": "Standard (yıllık ödemeli)",
+  "tutar": 15,
+  "donem": "ay",
+  "kdv": "yok",
+  "para": "USD",
+  "kaynak": "zoho.com",
+  "tarih": "2026-12-30",
+  "ek": "Organizasyon başına aylık. Aylık ödemede 20 USD. Ücretsiz plan da var. Fiyat bölgeye göre değişebilir."
  }
 }
