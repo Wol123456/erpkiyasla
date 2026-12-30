@@ -2,6 +2,9 @@
 const VENDORS = require('../erp-data.js');
 const { TARIH, A, Y, ALT, KATEGORI, URETICI, URUNLER, BIRLESEN } = require('./urunler.js');
 const KANIT = require('./kanit.json');
+const EK = require('./platform.json');
+const PLATFORM = { web: 'Web tarayıcısı', windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS', android: 'Android', mobil: 'Mobil uygulama' };
+const BAGLANTI = { okc: 'Yazar kasa / ÖKC POS', trendyol: 'Trendyol', hepsiburada: 'Hepsiburada', whatsapp: 'WhatsApp' };
 const eski = new Map(VENDORS.flatMap(v => v.urunler).map(p => [p.id, p]));
 const H = { efatura: ['h1', 'h2'], eirsaliye: ['h3'], edefter: ['h4'], edonusum: ['h1'] };
 const GRUP_SAYFA = Object.fromEntries(KATEGORI.slice(0, 11).flatMap(k => k.alt.map(a => [a, k.id])));
@@ -21,6 +24,7 @@ const urunler = URUNLER.map(([id, uk, ad, aile, ana, ikincil, aciklama, ek]) => 
     id, ureticiKimlik: uk, uretici, ureticiUrl, ad, aile, ana, ikincil: alt.slice(1), kategoriler, aciklama, durum, guven, url,
     kaynakTipi: durum === Y ? 'yok' : guven === 'orta' ? 'arama-ozeti' : id === 'mikro-jump' || id === 'mikro-run' || id === 'mikro-fly' ? 'karsilastirma-tablosu' : 'urun-sayfasi',
     olcek: ek.o, sektorler: [...new Set([...(e.sektorler || []), ...(ek.s || [])])],
+    platform: durum === Y ? undefined : Object.keys((EK[id] || {}).platform || {}), baglanti: durum === Y ? undefined : Object.keys((EK[id] || {}).baglanti || {}),
     ozellikler, moduller: ek.m, dagitim, lisans: ek.lisans, lisansNot: e.lisans, deneme: ek.deneme,
     not: e.not, kaynaklar, sonDogrulama: kaynaklar ? TARIH : undefined,
     sayfa: (eski.has(id) ? 'erp/' : 'urun/') + id + '.html'
@@ -28,4 +32,5 @@ const urunler = URUNLER.map(([id, uk, ad, aile, ana, ikincil, aciklama, ek]) => 
   return JSON.parse(JSON.stringify(p, (k, v) => Array.isArray(v) && !v.length ? undefined : v));
 });
 for (const id of eski.keys()) if (!urunler.some(p => p.id === id) && !BIRLESEN.some(b => b.id === id)) throw new Error('katalogda eksik eski kayıt: ' + id);
-module.exports = { ALT, KATEGORI, urunler, BIRLESEN, KANIT, DURUM_BELIRSIZ: Y };
+for (const id of Object.keys(EK)) if (!urunler.some(p => p.id === id)) throw new Error('platform.json: bilinmeyen ürün ' + id);
+module.exports = { PLATFORM, BAGLANTI, EK, ALT, KATEGORI, urunler, BIRLESEN, KANIT, DURUM_BELIRSIZ: Y };

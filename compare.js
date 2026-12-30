@@ -20,6 +20,9 @@
     ekle('Kullanım', p => p.dagitim && p.dagitim.map(d => DAGITIM[d]).join(', '));
     ekle('Lisans', p => p.lisansNot || (p.lisans && p.lisans.map(l => LISANS[l]).join(', ')));
     ekle('Ücretsiz deneme', p => p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme));
+    // Platform ve bağlantı: biri bile biliniyorsa satır gösterilir
+    for (const [ad, alan, adlar] of [['Çalıştığı yer', 'platform', KATALOG.platform], ['Bağlandığı hizmetler', 'baglanti', KATALOG.baglanti]])
+      if (ps.some(p => p[alan])) rows.push([ad, p => p[alan] ? p[alan].map(k => adlar[k]).join(', ') : 'Belirtilmiyor']);
     let son = '';
     for (const k of OLCUT[kat.get(kategori).grup]) {
       if (grupAdi.get(k) !== son) rows.push([son = grupAdi.get(k), null]);
@@ -48,6 +51,10 @@
     });
     // Fark görünümünde altı boş kalan grup başlıklarını at
     const govde = rows.filter((r, i) => !r.startsWith('<tr class="grup"') || (rows.slice(i + 1).find(x => x) || '<tr class="grup"').indexOf('<tr class="grup"') !== 0).join('');
+    $('#fark-ozet').innerHTML = ps.map(p => {
+      const yalniz = olcut.filter(k => p.ozellikler[k] === 'var' && ps.every(x => x === p || x.ozellikler[k] !== 'var'));
+      return `<div class="card"><h3>${p.ad}</h3><p class="eyebrow">Yalnız bunda yazan özellikler</p><p>${yalniz.length ? yalniz.map(k => ETIKET[k]).join(', ') : 'Yok'}</p></div>`;
+    }).join('');
     $('#tablo').innerHTML = `<thead><tr><th scope="col">${olcut.length} özellik</th>${ps.map(p => {
       const n = olcut.filter(k => p.ozellikler[k] === 'var').length;
       return `<th scope="col"><a href="${p.sayfa}">${p.ad}</a><span class="skor"><i style="width:${Math.round(100 * n / olcut.length)}%"></i></span><small>${n} / ${olcut.length} belirtilmiş</small></th>`;

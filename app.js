@@ -67,7 +67,7 @@
     for (const el of items) {
       const d = el.dataset, has = (alan, v) => !v || (d[alan] || '').split(' ').includes(v);
       const ok = ara.every(k => d.search.includes(k)) && (!f.get('uretici') || d.uretici === f.get('uretici'))
-        && ['kategori', 'sektor', 'olcek', 'dagitim', 'lisans', 'durum'].every(a => has(a, f.get(a)))
+        && ['kategori', 'sektor', 'olcek', 'dagitim', 'platform', 'baglanti', 'lisans', 'durum'].every(a => has(a, f.get(a)))
         && (!f.get('deneme') || d.deneme === '1') && (!f.get('puan') || +d.puan >= +f.get('puan')) && ozellik.every(o => has('ozellik', o));
       el.hidden = !ok; if (ok) n++;
     }
