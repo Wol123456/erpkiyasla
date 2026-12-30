@@ -55,6 +55,7 @@
       const yalniz = olcut.filter(k => p.ozellikler[k] === 'var' && ps.every(x => x === p || x.ozellikler[k] !== 'var'));
       return `<div class="card"><h3>${p.ad}</h3><p class="eyebrow">Yalnız bunda yazan özellikler</p><p>${yalniz.length ? yalniz.map(k => ETIKET[k]).join(', ') : 'Yok'}</p></div>`;
     }).join('');
+    $('#tablo').style.setProperty('--n', ps.length);
     $('#tablo').innerHTML = `<thead><tr><th scope="col">${olcut.length} özellik</th>${ps.map(p => {
       const n = olcut.filter(k => p.ozellikler[k] === 'var').length;
       return `<th scope="col"><a href="${p.sayfa}">${p.ad}</a><span class="skor"><i style="width:${Math.round(100 * n / olcut.length)}%"></i></span><small>${n} / ${olcut.length} belirtilmiş</small></th>`;

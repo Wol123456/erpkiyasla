@@ -79,4 +79,10 @@
   form.addEventListener('submit', e => { e.preventDefault(); uygula(); });
   form.addEventListener('reset', () => setTimeout(uygula));
   uygula();
+
+  // Telefon ve tablette filtreler kapalı başlar; ürünler hemen görünür
+  const panel = document.querySelector('.filter-toggle'), dar = matchMedia('(max-width: 980px)');
+  const ayarla = () => { panel.open = !dar.matches; };
+  dar.addEventListener('change', ayarla);
+  ayarla();
 })();
