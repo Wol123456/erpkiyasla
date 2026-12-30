@@ -21,7 +21,7 @@
     ekle('Lisans', p => p.lisansNot || (p.lisans && p.lisans.map(l => LISANS[l]).join(', ')));
     ekle('Ücretsiz deneme', p => p.deneme && (p.deneme === 'var' ? 'Var' : p.deneme));
     if (ps.some(p => p.ucret)) {
-      rows.push(['Fiyat', p => p.ucret ? `${p.ucret.net}<br><small>${p.ucret.paket}</small>` : 'Kayıt yok']);
+      rows.push(['Fiyat', p => p.ucret ? `${p.ucret.net}<br><small>${p.ucret.paket}</small>` : 'Fiyat için sorunuz']);
       rows.push(['İlk yıl tutarı', p => (p.ucret && p.ucret.yil) || '—']);
     }
     // Platform ve bağlantı: biri bile biliniyorsa satır gösterilir
