@@ -170,7 +170,7 @@ ${olcutler.map(o => `<div class="pv-row"><span>${S.ETIKET[o]}</span>${ps.map(p =
 })();
 
 page('index.html', {
-  title: "ERPKıyasla | ERP, muhasebe, CRM ve MRP yazılımlarını karşılaştırın",
+  title: "ERPKıyasla | ERP, CRM ve muhasebe yazılımı karşılaştırma",
   desc: "Türkiye'de işletmeniz için aradığınız ERP, muhasebe, CRM, MRP veya üretim yazılımını tek platformda keşfedin ve karşılaştırın.",
   ld: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ERPKıyasla', url: SITE, inLanguage: 'tr', potentialAction: { '@type': 'SearchAction', target: SITE + 'katalog.html?q={q}', 'query-input': 'required name=q' } }, { '@context': 'https://schema.org', '@type': 'Organization', name: 'ERPKıyasla', url: SITE, logo: SITE + 'assets/og.png' }],
   body: `<div class="hero"><div class="wrap hero-grid"><div><p class="eyebrow">İşletme yazılımı keşif platformu</p><h1>Doğru yazılımı bulun, <em>yan yana</em> karşılaştırın</h1>
@@ -287,7 +287,7 @@ ${FORM.anahtar ? `<input type="hidden" name="access_key" value="${esc(FORM.anaht
 });
 else fs.rmSync(path.join(root, 'yazilim-ekle.html'), { force: true });
 
-const sektorSec = `<select name="sektor">${secenek(S.SEKTOR, 'Seçin')}</select>`;
+const sektorSec = `<select name="sektor" aria-label="Sektör">${secenek(S.SEKTOR, 'Seçin')}</select>`;
 page('kesif.html', {
   title: 'ERP Bul | ERPKıyasla', desc: 'Sektörünüze ve ihtiyaçlarınıza göre en uygun ERP önerilerini açıklamalı eşleşme oranıyla görün.',
   scripts: ['katalog.js', 'score.js', 'finder.js'],
