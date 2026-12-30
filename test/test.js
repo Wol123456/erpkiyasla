@@ -101,6 +101,8 @@ console.log(`✓ ${pages.length} sayfa, ${links} iç bağlantı`);
     const logo = ALL.filter(x => x.uretici === 'Logo Yazılım').length;
     const gorunen = () => p.locator('#liste > article:visible').count();
     assert.strictEqual(await gorunen(), logo, 'arama');
+    assert.strictEqual(await p.locator('.filter-toggle').getAttribute('open') !== null, w > 980, w + ' filtre paneli');
+    if (w <= 980) await p.click('.filter-toggle > summary');
     await p.click('#filtre button[type=reset]');
     await p.waitForFunction(n => document.querySelectorAll('#liste > article:not([hidden])').length === n, ALL.length);
     await p.selectOption('[name=kategori]', 'd1');

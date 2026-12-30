@@ -232,3 +232,15 @@ h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.05}
 .teklif input:not([type=checkbox]),.teklif select,.teklif textarea{font:inherit;padding:11px 13px;border:1px solid #dfe2f3;border-radius:12px;width:100%;min-width:0}
 .teklif input[type=checkbox]{flex:none;margin-top:4px}.teklif .bot{position:absolute;left:-9999px}#teklif-durum:empty{display:none}
 .fark-ozet{margin-bottom:18px}.fark-ozet:empty{display:none}
+/* Telefon ve tablet düzeni */
+@media(max-width:980px){.detail>aside{order:-1}}
+@media(min-width:600px) and (max-width:980px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters fieldset,.filters>p,.filters>button,.filter-toggle summary{grid-column:1/-1}.filters fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ #tablo{min-width:calc(84px + var(--n,2)*80px);font-size:.74rem}
+ #tablo th:first-child{width:84px}
+ #tablo th,#tablo td,#tablo tbody th,#tablo thead th{padding:9px 6px;overflow-wrap:anywhere;hyphens:auto}
+ #tablo tbody th{position:sticky;left:0;z-index:1;background:#fff}
+ #tablo tbody tr.diff th{background:#f3fbf9}
+ #tablo tr.grup th{position:static;background:#eef0fd}
+ #tablo thead th:first-child{left:0;z-index:3}
+}
