@@ -18,7 +18,8 @@ for (const p of ALL) {
   for (const k of Object.keys(p.ozellikler || {})) assert(KANIT[p.id].ozellik[k] || p.ozellikler[k] === 'yok', p.id + ': kaynak cümlesi yok ' + k);
   if (p.ozellikler) assert(p.kaynaklar && p.sonDogrulama && p.url, p.id + ': kaynak eksik');
   for (const [k, d] of Object.entries(p.ozellikler || {})) assert(S.ETIKET[k] && ['var', 'yok'].includes(d), p.id + ': ' + k);
-  assert(!p.fiyat && !p.fiyatKaynagi, p.id + ': fiyat yayında olmamalı');
+  assert(!p.fiyat && !p.fiyatKaynagi, p.id + ': eski fiyat alanı yayında olmamalı');
+  if (p.ucret) assert(p.ucret.tutar > 0 && p.ucret.kaynak && /^\d{4}-\d\d-\d\d$/.test(p.ucret.tarih) && (p.ucret.para === 'TL') === (p.ucret.ilkYil > 0), p.id + ': fiyat kaynağı/tarihi eksik');
 }
 for (const [g, l] of Object.entries(S.OLCUT)) assert(l.length >= 30 && new Set(l).size === l.length, g + ': en az 30 özellik ' + l.length);
 for (const k of KATEGORI) assert(ALL.some(p => p.kategoriler.includes(k.id)), k.id + ': boş kategori');

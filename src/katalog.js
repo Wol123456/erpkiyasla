@@ -3,6 +3,19 @@ const VENDORS = require('../erp-data.js');
 const { TARIH, A, Y, ALT, KATEGORI, URETICI, URUNLER, BIRLESEN } = require('./urunler.js');
 const KANIT = require('./kanit.json');
 const EK = require('./platform.json');
+const FIYAT = require('./fiyat.json');
+const tl = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+const DONEM = { yil: '/ yıl', ay: '/ ay', ilk: 'ilk alım', 'kullanici-ay': '/ kullanıcı / ay' };
+const KDV = { haric: '+ KDV', dahil: 'KDV dahil', yok: 'KDV belirtilmemiş' };
+// net: firmanın yazdığı tutar. ilkYil: TL fiyatlarda ilk yıl ödenecek tutar (KDV hariç yazılmışsa %20 eklenir). Döviz çevrilmez.
+function ucretYap(f) {
+  if (!f) return undefined;
+  const carp = f.donem === 'ay' ? 12 : 1;
+  const ilkYil = f.para === 'TL' ? Math.round(f.tutar * carp * (f.kdv === 'haric' ? 1.2 : 1)) : undefined;
+  const net = `${tl(f.tutar)} ${f.para === 'TL' ? '₺' : f.para}${f.kdv === 'haric' ? ' + KDV' : ''} ${DONEM[f.donem]}`;
+  const yil = ilkYil === undefined ? undefined : `${f.donem === 'ay' ? '≈ ' : ''}${tl(ilkYil)} ₺${f.kdv === 'yok' ? ' (KDV belirtilmemiş)' : ' (KDV dahil)'}`;
+  return { ...f, net, ilkYil, yil, kdvAd: KDV[f.kdv] };
+}
 const PLATFORM = { web: 'Web tarayıcısı', windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS', android: 'Android', mobil: 'Mobil uygulama' };
 const BAGLANTI = { okc: 'Yazar kasa / ÖKC POS', trendyol: 'Trendyol', hepsiburada: 'Hepsiburada', whatsapp: 'WhatsApp' };
 const eski = new Map(VENDORS.flatMap(v => v.urunler).map(p => [p.id, p]));
@@ -25,6 +38,7 @@ const urunler = URUNLER.map(([id, uk, ad, aile, ana, ikincil, aciklama, ek]) => 
     kaynakTipi: durum === Y ? 'yok' : guven === 'orta' ? 'arama-ozeti' : id === 'mikro-jump' || id === 'mikro-run' || id === 'mikro-fly' ? 'karsilastirma-tablosu' : 'urun-sayfasi',
     olcek: ek.o, sektorler: [...new Set([...(e.sektorler || []), ...(ek.s || [])])],
     platform: durum === Y ? undefined : Object.keys((EK[id] || {}).platform || {}), baglanti: durum === Y ? undefined : Object.keys((EK[id] || {}).baglanti || {}),
+    ucret: durum === Y ? undefined : ucretYap(FIYAT[id]),
     ozellikler, moduller: ek.m, dagitim, lisans: ek.lisans, lisansNot: e.lisans, deneme: ek.deneme,
     not: e.not, kaynaklar, sonDogrulama: kaynaklar ? TARIH : undefined,
     sayfa: (eski.has(id) ? 'erp/' : 'urun/') + id + '.html'
@@ -32,5 +46,6 @@ const urunler = URUNLER.map(([id, uk, ad, aile, ana, ikincil, aciklama, ek]) => 
   return JSON.parse(JSON.stringify(p, (k, v) => Array.isArray(v) && !v.length ? undefined : v));
 });
 for (const id of eski.keys()) if (!urunler.some(p => p.id === id) && !BIRLESEN.some(b => b.id === id)) throw new Error('katalogda eksik eski kayıt: ' + id);
+for (const id of Object.keys(FIYAT)) if (!urunler.some(p => p.id === id)) throw new Error('fiyat.json: bilinmeyen ürün ' + id);
 for (const id of Object.keys(EK)) if (!urunler.some(p => p.id === id)) throw new Error('platform.json: bilinmeyen ürün ' + id);
 module.exports = { PLATFORM, BAGLANTI, EK, ALT, KATEGORI, urunler, BIRLESEN, KANIT, DURUM_BELIRSIZ: Y };

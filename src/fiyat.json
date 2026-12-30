@@ -1,0 +1,159 @@
+{
+ "logo-isbasi": {
+  "paket": "Ön Muhasebe Paketi (yıllık)",
+  "tutar": 5550,
+  "donem": "yil",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "isbasi.com",
+  "tarih": "2026-12-30"
+ },
+ "parasut": {
+  "paket": "e-Fatura + Ön Muhasebe (yıllık)",
+  "tutar": 9024,
+  "donem": "yil",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "parasut.com",
+  "tarih": "2026-12-30",
+  "ek": "Kampanyalı tutar; sayfada liste tutarı 11.280 ₺. Aylık ödemede 1.450 ₺ + KDV / ay."
+ },
+ "kolaybi": {
+  "paket": "KolayBi Ofis Standart (yıllık)",
+  "tutar": 10800,
+  "donem": "yil",
+  "kdv": "dahil",
+  "para": "TL",
+  "kaynak": "kolaybi.com",
+  "tarih": "2026-12-30",
+  "ek": "Aylık ödemede 1.550 ₺ / ay (KDV dahil). PLUS paket 12.000 ₺ / yıl."
+ },
+ "bilsoft-bulut": {
+  "paket": "Bulut Ön Muhasebe (1 yıl, 1 kullanıcı)",
+  "tutar": 10450,
+  "donem": "yil",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "bilsoft.com",
+  "tarih": "2026-12-30",
+  "ek": "Kampanyalı tutar; sayfada liste tutarı 12.300 ₺."
+ },
+ "sentez-live": {
+  "paket": "ERP + CRM Başlangıç (aylık, OnDemand)",
+  "tutar": 1290,
+  "donem": "ay",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "sentez.com",
+  "tarih": "2026-12-30",
+  "ek": "Yıllık ödemede 12 yerine 10 ay ödenir. Profesyonel 2.990 ₺ / ay."
+ },
+ "qbs-one": {
+  "paket": "ONE Ticari (1–5 kullanıcı, 12 ay)",
+  "tutar": 22410,
+  "donem": "yil",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "qbs.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Kampanyalı tutar; liste tutarı 24.900 ₺. Kurulum uyarlaması (implementasyon) dahil değildir."
+ },
+ "qbs-neo": {
+  "paket": "NEO Ticari (1–5 kullanıcı, 12 ay)",
+  "tutar": 15000,
+  "donem": "yil",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "qbs.com.tr",
+  "tarih": "2026-12-30"
+ },
+ "mikro-jump": {
+  "paket": "Ana paket (20 kullanıcıya kadar ek lisans alınabilir)",
+  "tutar": 52650,
+  "donem": "ilk",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "mikro.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Yenileme 21.950 ₺, ilk alımdan 12 ay sonra. e-Dönüşüm ve ek modüller ayrıca ücretlidir. Tutarın kiralık mı lisans modeline mi ait olduğunu üreticiden teyit edin."
+ },
+ "orka-iceberg": {
+  "paket": "Iceberg Ticari–Ön Muhasebe ana modülü (tek kullanıcı)",
+  "tutar": 46000,
+  "donem": "ilk",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "orka.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Ek modüller, güncelleme ve eğitim ayrıca ücretlidir."
+ },
+ "orka-muhasebe": {
+  "paket": "Muhasebe Bilanço Sistemi (tek kullanıcı)",
+  "tutar": 39000,
+  "donem": "ilk",
+  "kdv": "yok",
+  "para": "TL",
+  "kaynak": "orka.com.tr",
+  "tarih": "2026-12-30",
+  "ek": "Ek modüller, güncelleme ve eğitim ayrıca ücretlidir."
+ },
+ "dynamics-bc": {
+  "paket": "Essentials (yıllık ödemeli)",
+  "tutar": 80,
+  "donem": "kullanici-ay",
+  "kdv": "haric",
+  "para": "USD",
+  "kaynak": "microsoft.com",
+  "tarih": "2026-12-30",
+  "ek": "Premium: 110 USD."
+ },
+ "dynamics-finance": {
+  "paket": "Dynamics 365 Finance (yıllık ödemeli)",
+  "tutar": 210,
+  "donem": "kullanici-ay",
+  "kdv": "haric",
+  "para": "USD",
+  "kaynak": "microsoft.com",
+  "tarih": "2026-12-30"
+ },
+ "dynamics-sales": {
+  "paket": "Sales Professional (yıllık ödemeli)",
+  "tutar": 65,
+  "donem": "kullanici-ay",
+  "kdv": "haric",
+  "para": "USD",
+  "kaynak": "microsoft.com",
+  "tarih": "2026-12-30",
+  "ek": "Enterprise: 105 USD."
+ },
+ "odoo": {
+  "paket": "Standart (tüm uygulamalar, yıllık)",
+  "tutar": 31.1,
+  "donem": "kullanici-ay",
+  "kdv": "yok",
+  "para": "USD",
+  "kaynak": "odoo.com",
+  "tarih": "2026-12-23",
+  "ek": "İlk 12 ay indirimli tutar; sayfada liste tutarı 38,90 USD. Tek uygulama ücretsiz. Odoo fiyatı bölgeye göre farklı para biriminde gösterebilir."
+ },
+ "pipedrive": {
+  "paket": "Lite (yıllık faturalandırılır)",
+  "tutar": 14,
+  "donem": "kullanici-ay",
+  "kdv": "yok",
+  "para": "USD",
+  "kaynak": "pipedrive.com",
+  "tarih": "2026-12-30",
+  "ek": "Growth: 39 USD."
+ },
+ "hubspot-crm": {
+  "paket": "Starter",
+  "tutar": 10,
+  "donem": "kullanici-ay",
+  "kdv": "yok",
+  "para": "USD",
+  "kaynak": "hubspot.com",
+  "tarih": "2026-12-30",
+  "ek": "Yeni müşterilere indirimli tutar; liste 20 USD. Ücretsiz plan da var."
+ }
+}
