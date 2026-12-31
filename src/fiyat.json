@@ -195,5 +195,45 @@
   "kaynak": "zoho.com",
   "tarih": "2026-12-30",
   "ek": "Organizasyon başına aylık. Aylık ödemede 20 USD. Ücretsiz plan da var. Fiyat bölgeye göre değişebilir."
+ },
+ "wolvox": {
+  "paket": "WOLVOX Paket-1 (cari, kasa, stok, fatura, analiz)",
+  "tutar": 18620,
+  "donem": "ilk",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "abakus.akinsoft.net",
+  "tarih": "2026-12-31",
+  "ek": "Kampanyalı tutar; liste fiyatı 26.600 ₺ + KDV. Ek modüller, kullanıcı ve güncelleme koşulları için üreticiye sorun."
+ },
+ "wolvox-muhasebe": {
+  "paket": "WOLVOX Genel Muhasebe",
+  "tutar": 16975,
+  "donem": "ilk",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "abakus.akinsoft.net",
+  "tarih": "2026-12-31",
+  "ek": "Kampanyalı tutar; liste fiyatı 24.250 ₺ + KDV. Ek modüller, kullanıcı ve güncelleme koşulları için üreticiye sorun."
+ },
+ "wolvox-crm": {
+  "paket": "WOLVOX CRM Paket-1 (cari, stok, fatura, teklif, sipariş, CRM)",
+  "tutar": 86520,
+  "donem": "ilk",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "abakus.akinsoft.net",
+  "tarih": "2026-12-31",
+  "ek": "Kampanyalı tutar; liste fiyatı 123.600 ₺ + KDV. Ek modüller, kullanıcı ve güncelleme koşulları için üreticiye sorun."
+ },
+ "octoplus": {
+  "paket": "OctoPaket-2 (cari, kasa, stok, fatura, çek-senet)",
+  "tutar": 7450,
+  "donem": "ilk",
+  "kdv": "haric",
+  "para": "TL",
+  "kaynak": "abakus.akinsoft.net",
+  "tarih": "2026-12-31",
+  "ek": "Ek modüller ve güncelleme koşulları için üreticiye sorun."
  }
 }
